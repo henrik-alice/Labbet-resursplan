@@ -1,6 +1,6 @@
 # Byt app-namnet till ditt befintliga Fly-app-namn
 app = "labbet-resursplan"
-primary_region = "arn"
+primary_region = "iad"
 
 [build]
 
