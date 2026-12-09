@@ -1,27 +1,51 @@
 # Labbet – resursplan
 
-Resurs- och beläggningsplanering för teamet (staff loading), byggd som en enda HTML-fil.
-
-## Kom igång
-
-Öppna `index.html` i en webbläsare. Första gången öppnas en ruta där du väljer ett Excel-ark att ladda in.
-
-Vill du köra appen via GitHub Pages: gå till **Settings → Pages**, välj branch `main` och mappen `/ (root)`. Appen finns sedan på `https://henrik-alice.github.io/labbet-resursplan/`.
+Resurs- och beläggningsplanering för teamet. Appen är en enda HTML-fil, och en liten Node-server på Fly.io sparar datan gemensamt för alla.
 
 ## Flikar
 
 | Flik | Innehåll |
 |---|---|
 | Planering | Affärer × personer × veckor med timpris (kr/h), sannolikhet och intäkt |
-| Beläggning | Beläggning per person och vecka. Under varje kund finns tidkoderna 1 Planering sprint, 2 Genomförande sprint och 3 Operations, där du fyller i 0–40 h. Kundraden är summan av tidkoderna. Ledig (4) minskar kapaciteten. |
-| Gantt | Affärer och bemanning på en tidslinje, med dra och släpp |
-| Luckor & aktiviteter | Lediga timmar per person och säljbara aktiviteter som ryms i luckorna |
+| Beläggning | Beläggning per person och vecka. Under varje kund finns tidkoderna 1 Planering sprint, 2 Genomförande sprint och 3 Operations (0–40 h). Kundraden är summan av tidkoderna. |
+| Semester | Semester, sjuk och övrig ledighet per dag. Svenska röda dagar är inlagda. Ledighet minskar kapaciteten. |
+| Gantt | Affärer och bemanning på en tidslinje |
+| Luckor & aktiviteter | Lediga timmar och säljbara aktiviteter som ryms i luckorna |
 | Register | Personer, affärer, frånvaro och aktivitetskatalog |
 
-## Data
+Kalendern visar förra veckan, den här veckan och 11 veckor framåt. Den går också att visa per kvartal.
 
-- **Ladda in data:** läser ett Excel-ark med kolumnerna kund/affär, sannolikhet %, Anställd, Timpris och veckor (v45, v46 …). 100 % räknas som signerat. Flikarna *Personer*, *Frånvaro* och *Tidkoder* läses också in om de finns.
-- **Exportera ut data:** sparar samma format tillbaka till Excel. I Chrome och Edge kan appen skriva direkt till den fil du läste in.
-- **Lagring:** utanför claude.ai sparas datan lokalt i webbläsaren (localStorage). Den delas inte mellan datorer eller användare, så Excel-filen är det som delas.
+## Lagring
 
-Excel-stödet laddas från cdnjs (SheetJS), så du behöver vara uppkopplad för att ladda in och exportera data.
+- **På Fly:** `server.js` sparar all data i `/data/db.json` på en Fly-volym. Allt sparas automatiskt och ändringar syns direkt hos alla som har appen öppen. Servern tar också en backup per dag i `/data/backup/` och behåller de senaste 14 dagarna.
+- **Öppnad som lokal fil:** datan sparas bara i den egna webbläsaren.
+
+## Driftsätt på Fly.io (första gången)
+
+```bash
+# Byt app-namnet i fly.toml till ditt Fly-app-namn
+fly volumes create data --size 1 --region arn
+fly secrets set APP_PASSWORD='välj-ett-starkt-lösenord'
+fly deploy
+fly scale count 1   # datan ligger på en volym, så kör bara en maskin
+```
+
+**Startdata:** om det finns en `seed.json` i mappen när du deployar läses den in första gången, när databasen är tom. `seed.json` innehåller kunddata och är därför exkluderad från git via `.gitignore`. Lägg den i mappen lokalt innan första `fly deploy`.
+
+## Uppdatera
+
+```bash
+git pull && fly deploy
+```
+
+Datan ligger på volymen och påverkas inte av en deploy.
+
+## Backup
+
+```bash
+fly ssh sftp get /data/db.json ./db-backup.json
+```
+
+## Säkerhet
+
+Sätt alltid `APP_PASSWORD`. Utan lösenord kan alla som har adressen se och ändra datan. Användarnamnet vid inloggning är valfritt.

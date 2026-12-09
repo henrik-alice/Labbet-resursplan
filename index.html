@@ -39,7 +39,7 @@ nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,
 .btn.sm{padding:3px 8px;font-size:12px}
 select.ctl,input.ctl{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 8px;font-size:13px}
 .lbl{font-size:12px;color:var(--mute)}
-.wk{font-family:var(--mono);font-size:12.5px;padding:0 4px;min-width:118px;text-align:center}
+.wk{font-family:var(--mono);font-size:12.5px;padding:0 4px;min-width:200px;text-align:center}
 main{padding:18px 20px 60px}
 .banner{background:var(--warn-soft);border:1px solid #f1dfa6;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;font-size:13px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
@@ -160,6 +160,14 @@ tr.crow .hm.sub{height:25px;line-height:25px}
 .acell.has{background:var(--bg)}
 .acell:hover{box-shadow:inset 0 0 0 1px #d7d7d0}
 .acell:focus{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+.lc{display:block;margin:2px 1px;height:26px;line-height:26px;border-radius:5px;font-family:var(--mono);font-size:11.5px;font-weight:600;cursor:pointer;user-select:none;outline:none;text-align:center;background:#f6f6f3}
+.lc:hover{box-shadow:inset 0 0 0 1px #c9c9c2}
+.lc:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.lc.lS{background:#fde68a;color:#7a5800}.lc.lF{background:#ecdcff;color:#6b2fa3}.lc.lK{background:#ffe7c2;color:#8a4b00}.lc.lU{background:#d7ecff;color:#1d5b99}.lc.lO{background:#e6e6e2;color:#55585e}
+.lc.hol{background:#fde8e8;color:#c03030;cursor:default;font-size:10.5px}
+.lc.reg{background:repeating-linear-gradient(135deg,#fbe5e5,#fbe5e5 4px,#fdf3f3 4px,#fdf3f3 8px)}
+table.dg th.dh.hol{color:#c03030}
+.ro .lc{pointer-events:none}
 /* register */
 .reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
 .reg h3{margin:0;font-size:14px;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
@@ -211,6 +219,7 @@ p.sub{margin:0 0 10px;color:var(--mute);font-size:13px}
     <nav id="nav">
       <a href="#planering" data-v="planering">Planering</a>
       <a href="#belaggning" data-v="belaggning">Beläggning</a>
+      <a href="#semester" data-v="semester">Semester</a>
       <a href="#gantt" data-v="gantt">Gantt</a>
       <a href="#luckor" data-v="luckor">Luckor &amp; aktiviteter</a>
       <a href="#register" data-v="register">Register</a>
@@ -219,12 +228,12 @@ p.sub{margin:0 0 10px;color:var(--mute);font-size:13px}
     <span class="sync" id="sync">Ansluter…</span>
   </div>
   <div class="tool" id="tool">
-    <button class="btn ghost" id="prev" title="Föregående vecka">‹</button>
+    <button class="btn ghost" id="prev" title="Bakåt">‹</button>
     <span class="wk" id="wklabel"></span>
-    <button class="btn ghost" id="next" title="Nästa vecka">›</button>
+    <button class="btn ghost" id="next" title="Framåt">›</button>
     <button class="btn sm" id="today">Idag</button>
     <select class="ctl" id="len" title="Antal veckor">
-      <option value="8">8 veckor</option><option value="10">10 veckor</option><option value="12">12 veckor</option><option value="16">16 veckor</option><option value="26">26 veckor</option><option value="52">52 veckor</option>
+      <option value="r13">13 veckor (från förra veckan)</option><option value="q">Kvartal (Q1–Q4)</option><option value="8">8 veckor</option><option value="10">10 veckor</option><option value="12">12 veckor</option><option value="16">16 veckor</option><option value="26">26 veckor</option><option value="52">52 veckor</option>
     </select>
     <span class="lbl" style="margin-left:8px">Läge</span>
     <select class="ctl" id="mode" title="Vad räknas som bokat">
@@ -241,6 +250,7 @@ p.sub{margin:0 0 10px;color:var(--mute);font-size:13px}
 <div id="layer"></div>
 <div class="toast" id="toast"></div>
 
+<script id="embedded-data" type="application/json">{}</script>
 <script>
 (() => {
 'use strict';
@@ -264,25 +274,29 @@ const kr = v => nf.format(Math.round(v)) + ' kr';
 const msek = v => Math.abs(v) >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + ' Mkr' : Math.abs(v) >= 1e4 ? nf.format(Math.round(v / 1000)) + ' tkr' : kr(v);
 const num = v => { if (v === '' || v == null) return 0; const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(x) ? x : 0; };
 const PALETTE = ['#2f5bea','#0f8a5f','#c2410c','#7c3aed','#0e7490','#be185d','#4d7c0f','#b45309','#475569','#9333ea','#0369a1','#dc2626'];
-const ABS_TYPES = ['Semester','Föräldraledighet','Sjukfrånvaro','Utbildning','Intern tid','Övrigt'];
-const COLS = ['people','projects','allocations','absences','activities','days'];
+const ABS_TYPES = ['Semester','Sjukfrånvaro','Intern tid','Övrigt'];
+const COLS = ['people','projects','allocations','absences','activities','days','leave'];
 
 // ---------- state ----------
 const LS = (() => { try { return window.localStorage; } catch { return null; } })();
 const pref = (k, d) => { try { const v = LS && LS.getItem('rp_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const setPref = (k, v) => { try { LS && LS.setItem('rp_' + k, JSON.stringify(v)); } catch {} };
 const S = {
-  people: [], projects: [], allocations: [], absences: [], activities: [], days: [], paint: '1', paintProj: '', extraClients: {},
+  people: [], projects: [], allocations: [], absences: [], activities: [], days: [], leave: [], leavePaint: 'S', paint: '1', paintProj: '', extraClients: {},
   confirmed: new Set(), db: null, canWrite: true, status: 'loading',
   view: 'planering',
   start: addW(monday(todayStr()), -1),
-  len: pref('len', 12), mode: pref('mode', 'viktat'), role: '',
+  len: 13, span: pref('span2', 'r13'), mode: pref('mode', 'viktat'), role: '',
   open: new Set(), collapsed: new Set(pref('collapsed', [])),
 };
+// ISO-week quarters: Q1 = v1–13, Q2 = v14–26, Q3 = v27–39, Q4 = v40 to the last week of the year
+function isoWeekMonday(y, n) { const j4 = Date.UTC(y, 0, 4); return fmt(j4 - ((new Date(j4).getUTCDay() + 6) % 7) * DAY + (n - 1) * 7 * DAY); }
+function quarterOf(w) { const { w: n, y } = isoWeek(w); const q = Math.min(4, Math.ceil(n / 13)); const start = isoWeekMonday(y, (q - 1) * 13 + 1); const end = q < 4 ? isoWeekMonday(y, q * 13 + 1) : isoWeekMonday(y + 1, 1); return { q, y, start, len: wdiff(start, end) }; }
+function setQuarter(w) { const Q = quarterOf(w); S.start = Q.start; S.len = Q.len; }
 const weeks = () => Array.from({ length: S.len }, (_, i) => addW(S.start, i));
 const nowW = () => monday(todayStr());
 const byId = (col, id) => S[col].find(x => x.id === id);
-const sortPeople = arr => arr.slice().sort((a, b) => (a.role || '').localeCompare(b.role || '', 'sv') || (a.name || '').localeCompare(b.name || '', 'sv'));
+const sortPeople = arr => arr.slice().sort((a, b) => (num(a.order) - num(b.order)) || (a.role || '').localeCompare(b.role || '', 'sv') || (a.name || '').localeCompare(b.name || '', 'sv'));
 const visiblePeople = () => sortPeople(S.people.filter(p => p.active !== false && (!S.role || p.role === S.role)));
 const projOrder = p => (p.status === 'signerat' ? 0 : 1);
 const sortedProjects = () => S.projects.slice().sort((a, b) => projOrder(a) - projOrder(b) || (a.name || '').localeCompare(b.name || '', 'sv'));
@@ -301,6 +315,7 @@ function absenceHours(person, w) {
   const cap = num(person.capacity) || 40; let h = 0;
   for (const a of S.absences) if (a.personId === person.id && a.start <= w && w <= a.end) h += (a.hours === '' || a.hours == null) ? cap : num(a.hours);
   h += ledigHours(person.id, w);
+  h += (leaveDays(person.id, w) + holidayDays(w)) * cap / 5;
   return Math.min(cap, h);
 }
 const avail = (person, w) => Math.max(0, (num(person.capacity) || 40) - absenceHours(person, w));
@@ -356,6 +371,11 @@ async function del(col, id) { if (!S.db) return; try { await S.db.collection(col
 function localDb() {
   const KEY = 'rp_localdb_v1'; let data = {};
   try { data = JSON.parse((LS && LS.getItem(KEY)) || '{}') || {}; } catch { data = {}; }
+  // data embedded in the HTML file: used on first open, and again whenever a new file with another version is deployed
+  try {
+    const emb = JSON.parse(document.getElementById('embedded-data').textContent || '{}');
+    if (emb && emb.version && emb.data && data.__version !== emb.version) { data = { ...emb.data, __version: emb.version }; try { LS && LS.setItem(KEY, JSON.stringify(data)); } catch {} }
+  } catch {}
   const subs = {}; let n = Date.now();
   const save = () => { try { LS && LS.setItem(KEY, JSON.stringify(data)); } catch {} };
   const emit = col => (subs[col] || []).forEach(cb => cb({ docs: Object.entries(data[col] || {}).map(([id, d]) => ({ id, exists: true, data: () => d, metadata: {} })), metadata: { fromCache: false, hasPendingWrites: false } }));
@@ -367,10 +387,40 @@ function localDb() {
   window.addEventListener('storage', e => { if (e.key === KEY) { try { data = JSON.parse(e.newValue || '{}') || {}; } catch {} COLS.forEach(emit); } });
   return { collection: coll };
 }
+// Server store (e.g. on Fly): same API subset, backed by /api on the server that served this page
+async function remoteDb() {
+  if (!/^https?:$/.test(location.protocol)) return null;
+  let first;
+  try { const r = await fetch('api/data', { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return null; first = await r.json(); if (!first || !first.ok) return null; } catch { return null; }
+  let data = first.data || {}; const subs = {};
+  const emit = col => (subs[col] || []).forEach(cb => cb({ docs: Object.entries(data[col] || {}).map(([id, d]) => ({ id, exists: true, data: () => d, metadata: {} })), metadata: { fromCache: false, hasPendingWrites: false } }));
+  const refetch = async () => { try { const r = await fetch('api/data', { cache: 'no-store' }); const j = await r.json(); if (j && j.ok) { data = j.data || {}; COLS.forEach(emit); } } catch {} };
+  try {
+    const es = new EventSource('api/events'); let opened = false;
+    es.onopen = () => { if (opened) refetch(); opened = true; S.serverOffline = false; schedule(); };
+    es.onerror = () => { S.serverOffline = true; schedule(); };
+    es.onmessage = e => { try { const m = JSON.parse(e.data); if (!m || !m.col) return; data[m.col] = data[m.col] || {}; if (m.doc) data[m.col][m.id] = m.doc; else delete data[m.col][m.id]; emit(m.col); } catch {} };
+  } catch {}
+  const send = async (method, col, id, body) => {
+    const r = await fetch(`api/${encodeURIComponent(col)}/${encodeURIComponent(id)}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw { code: r.status === 400 || r.status === 413 ? 'invalid_argument' : 'unavailable', message: 'HTTP ' + r.status };
+  };
+  let n = Date.now();
+  const coll = col => ({
+    onSnapshot(cb) { (subs[col] = subs[col] || []).push(cb); setTimeout(() => emit(col), 0); return () => { subs[col] = subs[col].filter(x => x !== cb); }; },
+    async add(d) { const id = 's' + (n++).toString(36) + Math.random().toString(36).slice(2, 6); const doc = JSON.parse(JSON.stringify(d)); (data[col] = data[col] || {})[id] = doc; emit(col); await send('PUT', col, id, doc); return { id }; },
+    doc(id) { return {
+      async set(d) { const doc = JSON.parse(JSON.stringify(d)); (data[col] = data[col] || {})[id] = doc; emit(col); await send('PUT', col, id, doc); },
+      async delete() { if (data[col]) delete data[col][id]; emit(col); await send('DELETE', col, id); },
+    }; },
+  });
+  return { collection: coll };
+}
 async function connect() {
   let db = null, user = null;
   try { [db, user] = await Promise.all([window.claude?.use?.('db') ?? null, window.claude?.use?.('user') ?? null]); } catch {}
   if (user) { try { const c = await user.can('data.write'); if (c === false) { S.canWrite = false; document.body.classList.add('ro'); } } catch {} }
+  if (!db) { db = await remoteDb(); if (db) { S.server = true; S.canWrite = true; document.body.classList.remove('ro'); } }
   if (!db) { db = localDb(); S.local = true; S.canWrite = true; document.body.classList.remove('ro'); }
   S.db = db;
   const timer = setTimeout(() => { if (S.status === 'loading') { S.status = 'slow'; render(); } }, 10000);
@@ -378,7 +428,7 @@ async function connect() {
     db.collection(col).onSnapshot(snap => {
       S[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (!snap.metadata.fromCache) S.confirmed.add(col);
-      if (S.confirmed.size === COLS.length && S.status !== 'ok') { S.status = 'ok'; clearTimeout(timer); if (S.local && !S.people.length && !S.projects.length && !$('#layer').innerHTML) setTimeout(openImport, 50); }
+      if (S.confirmed.size === COLS.length && S.status !== 'ok') { S.status = 'ok'; clearTimeout(timer);  }
       schedule();
     }, err => { clearTimeout(timer); S.status = 'err'; S.errCode = err && err.code; schedule(); });
   }
@@ -390,7 +440,7 @@ function schedule() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0;
 function render() {
   const act = document.activeElement;
   if (act && act.dataset && act.dataset.dirty === '1') { S.deferred = true; return; }
-  const focusKey = act && act.dataset ? act.dataset.k : null; const focusDk = act && act.dataset ? act.dataset.dk : null;
+  const focusKey = act && act.dataset ? act.dataset.k : null; const focusDk = act && act.dataset ? act.dataset.dk : null; const focusLk = act && act.dataset ? act.dataset.lk : null;
   const sc = $('#view .scroller'); const pos = sc ? [sc.scrollLeft, sc.scrollTop] : null;
 
   syncHeader();
@@ -399,6 +449,7 @@ function render() {
   if (S.view === 'planering') v.innerHTML = pre + viewPlanering();
   else if (S.view === 'dagar') v.innerHTML = pre + viewDagar();
   else if (S.view === 'belaggning') v.innerHTML = pre + viewBelaggning();
+  else if (S.view === 'semester') v.innerHTML = pre + viewSemester();
   else if (S.view === 'gantt') v.innerHTML = pre + viewGantt();
   else if (S.view === 'luckor') v.innerHTML = pre + viewLuckor();
   else v.innerHTML = pre + viewRegister();
@@ -407,29 +458,29 @@ function render() {
   S._lastView = S.view;
   if (focusKey) { const el = $(`[data-k="${CSS.escape(focusKey)}"]`); if (el) { el.focus(); if (el.select) el.select(); } }
   if (focusDk) { const el = $(`[data-dk="${CSS.escape(focusDk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (focusLk) { const el = $(`[data-lk="${CSS.escape(focusLk)}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 function syncHeader() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === S.view));
   const ws = weeks();
-  $('#wklabel').textContent = `${wlabel(ws[0])} – ${wlabel(ws[ws.length - 1])}  ${isoWeek(ws[ws.length - 1]).y}`;
-  $('#len').value = String(S.len); $('#mode').value = S.mode;
+  $('#wklabel').textContent = (S.span === 'q' ? `Q${quarterOf(ws[0]).q} ${quarterOf(ws[0]).y} · ` : '') + `${wlabel(ws[0])} – ${wlabel(ws[ws.length - 1])}  ${isoWeek(ws[ws.length - 1]).y}`;
+  $('#len').value = S.span === 'q' ? 'q' : S.span === 'r13' ? 'r13' : String(S.len); $('#mode').value = S.mode;
   const roles = [...new Set(S.people.map(p => p.role).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv'));
   const rs = $('#role'); const cur = S.role;
   rs.innerHTML = '<option value="">Alla roller</option>' + roles.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
   rs.style.display = roles.length ? '' : 'none';
-  const st = { loading: 'Ansluter…', slow: 'Datalagret svarar inte ännu – data kan vara inaktuell', ok: S.local ? 'Lokalt läge · sparas bara i den här webbläsaren' : S.canWrite ? 'Sparas automatiskt · delas med teamet' : 'Endast läsläge', nodb: 'Ej ansluten – öppna sidan inloggad på claude.ai', err: 'Anslutningen bröts – ladda om sidan' }[S.status];
+  const st = { loading: 'Ansluter…', slow: 'Datalagret svarar inte ännu – data kan vara inaktuell', ok: S.server ? (S.serverOffline ? 'Tappat kontakten med servern – försöker igen…' : 'Sparas automatiskt · delas med teamet') : S.local ? 'Lokalt läge · sparas bara i den här webbläsaren' : S.canWrite ? 'Sparas automatiskt · delas med teamet' : 'Endast läsläge', nodb: 'Ej ansluten – öppna sidan inloggad på claude.ai', err: 'Anslutningen bröts – ladda om sidan' }[S.status];
   $('#sync').textContent = st;
   const W = S.canWrite;
   const btns = {
-    planering: W ? `<button class="btn green" data-a="import">Ladda in data</button> <button class="btn" data-a="new-person">+ Person</button> <button class="btn pri" data-a="new-project">+ Affär</button>` : '',
+    planering: W ? `<button class="btn" data-a="new-person">+ Person</button> <button class="btn pri" data-a="new-project">+ Affär</button>` : '',
     dagar: W ? `<button class="btn" data-a="new-absence">+ Frånvaro</button>` : '',
     belaggning: W ? `<button class="btn" data-a="new-absence">+ Frånvaro</button> <button class="btn pri" data-a="new-project">+ Affär</button>` : '',
     gantt: W ? `<button class="btn pri" data-a="new-project">+ Affär</button>` : '',
     luckor: W ? `<button class="btn pri" data-a="new-activity">+ Aktivitet</button>` : '',
-    register: W ? `<button class="btn green" data-a="import">Ladda in data</button> <button class="btn" data-a="new-person">+ Person</button> <button class="btn" data-a="new-absence">+ Frånvaro</button> <button class="btn pri" data-a="new-activity">+ Aktivitet</button>` : '',
+    register: W ? `<button class="btn" data-a="new-person">+ Person</button> <button class="btn" data-a="new-absence">+ Frånvaro</button> <button class="btn pri" data-a="new-activity">+ Aktivitet</button>` : '',
   };
-  let ab = btns[S.view] || ''; if (S.local && W && !ab.includes('data-a="import"')) ab = '<button class="btn green" data-a="import">Ladda in data</button> ' + ab;
-  if (S.people.length || S.projects.length) ab = '<button class="btn" data-a="save-excel" title="Spara planeringen till en Excel-fil">Exportera ut data</button> ' + ab;
+  let ab = btns[S.view] || '';
   $('#addbtns').innerHTML = ab;
 }
 function banner() { return ''; }
@@ -439,7 +490,7 @@ function weekHead(extraLeft = '', extraRight = '') {
 }
 function emptyState() {
   if (S.status === 'loading') return `<div class="empty">Laddar…</div>`;
-  if (S.local) return `<div class="empty"><h3>Välj data att ladda in</h3>Välj ett Excel-ark med kund/affär, sannolikhet %, Anställd, Timpris och veckor (v45, v46 …).<br>Datan sparas i den här webbläsaren.<br><br><button class="btn green" data-a="import" style="font-size:14px;padding:9px 16px">Ladda in data</button> &nbsp;<button class="btn ghost" data-a="new-person">eller börja från tomt</button></div>`;
+  if (S.local) return `<div class="empty"><h3>Ingen data här</h3>Den här kopian körs lokalt och delar inte data med teamet.<br>Använd appen på claude.ai för den gemensamma planeringen.<br><br><button class="btn ghost" data-a="new-person">Börja från tomt</button></div>`;
   if (S.status === 'nodb') return `<div class="empty"><h3>Datalagret är inte tillgängligt</h3>Öppna sidan inloggad på claude.ai för att se och spara teamets planering.</div>`;
   return `<div class="empty"><h3>Kom igång</h3>1. Lägg till personer · 2. Skapa affärer med sannolikhet (100 % = signerat) · 3. Fyll i timmar per vecka<br><br>${S.canWrite ? '<button class="btn pri" data-a="new-person">+ Lägg till första personen</button>' : ''}</div>`;
 }
@@ -686,8 +737,8 @@ function editPerson(p) {
   form({ title: p ? 'Redigera person' : 'Ny person', values: p || { capacity: 40, active: true },
     fields: [{ k: 'name', label: 'Namn', req: true }, { k: 'role', label: 'Roll', ph: 't.ex. AI-utvecklare, Senior, Junior', list: roleList() },
       { type: 'row', items: [{ k: 'capacity', label: 'Kapacitet (h/vecka)', type: 'number', step: '0.5', min: 0, def: 40 }, { k: 'rate', label: 'Standard timpris (kr)', type: 'number', step: '50', min: 0 }] },
-      { k: 'active', label: 'Aktiv (visas i planeringen)', type: 'checkbox', def: true }],
-    onSave: async v => { await put('people', p?.id, { ...(p || {}), name: v.name, role: v.role, capacity: num(v.capacity) || 40, rate: num(v.rate), active: v.active }); },
+      { k: 'order', label: 'Sortering', type: 'number', step: 1, hint: 'Lägre tal visas först. Tomt = 0.' }, { k: 'active', label: 'Aktiv (visas i planeringen)', type: 'checkbox', def: true }],
+    onSave: async v => { await put('people', p?.id, { ...(p || {}), name: v.name, role: v.role, capacity: num(v.capacity) || 40, rate: num(v.rate), order: num(v.order), active: v.active }); },
     onDelete: p ? async () => { const n = S.allocations.filter(a => a.personId === p.id).length; if (!(await confirmBox(`${p.name} tas bort${n ? ` tillsammans med ${n} bemanningsrader` : ''} och all registrerad frånvaro.`))) return false; for (const a of S.allocations.filter(a => a.personId === p.id)) await del('allocations', a.id); for (const a of S.absences.filter(a => a.personId === p.id)) await del('absences', a.id); await del('people', p.id); } : null });
 }
 function editProject(p) {
@@ -781,7 +832,7 @@ function parseProb(v) {
   if (!isFinite(x)) return null; return Math.max(0, Math.min(100, /%/.test(t) || x > 1 ? x : x * 100));
 }
 function parseSheet(name, rows) {
-  if (/^(tidkoder|dagar|personer|frånvaro)$/i.test(String(name).trim())) return null;
+  if (/^(tidkoder|dagar|personer|frånvaro|semester|team plan)$/i.test(String(name).trim())) return null;
   const wkRe = /^v(?:ecka)?\s*\.?\s*(\d{1,2})$/i;
   let hr = -1;
   for (let i = 0; i < Math.min(rows.length, 15); i++) { const r = rows[i] || []; if (r.some(c => /anställd|person|konsult|resurs/i.test(String(c ?? ''))) && r.some(c => wkRe.test(String(c ?? '').trim()))) { hr = i; break; } }
@@ -968,7 +1019,7 @@ function buildPlanSheet(X) {
 function buildWorkbook(X) {
   const src = S.source; const mainName = (src && src.mainSheet) || 'Labbet';
   const wb = X.utils.book_new();
-  const extra = ['Personer', 'Frånvaro', 'Tidkoder'];
+  const extra = ['Personer', 'Frånvaro', 'Tidkoder', 'Semester'];
   const order = src && src.wb ? src.wb.SheetNames.slice() : [mainName];
   if (!order.includes(mainName)) order.unshift(mainName);
   for (const n of extra) if (!order.includes(n)) order.push(n);
@@ -987,11 +1038,15 @@ function buildWorkbook(X) {
   }
   const dSh = X.utils.aoa_to_sheet([['Person', 'Kund', 'Tidkod', ...tkWeeks.map(w => 'v' + isoWeek(w).w)], ...tkRows]);
   dSh['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 22 }, ...tkWeeks.map(() => ({ wch: 6 }))];
+  const lvRows = []; for (const d of S.leave) for (const [i, t] of Object.entries(d.d || {})) if (LEAVE[t]) lvRows.push([byId('people', d.personId)?.name || '', addDays(d.week, +i), 'v' + isoWeek(d.week).w, DAYN[+i], LEAVE[t].label]);
+  lvRows.sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0], 'sv'));
+  const lSh = X.utils.aoa_to_sheet([['Person', 'Datum', 'Vecka', 'Dag', 'Typ'], ...lvRows]); lSh['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 7 }, { wch: 5 }, { wch: 16 }];
   for (const n of order) {
     if (n === mainName) X.utils.book_append_sheet(wb, buildPlanSheet(X), n);
     else if (n === 'Personer') X.utils.book_append_sheet(wb, pSh, n);
     else if (n === 'Frånvaro') X.utils.book_append_sheet(wb, aSh, n);
     else if (n === 'Tidkoder') X.utils.book_append_sheet(wb, dSh, n);
+    else if (n === 'Semester') X.utils.book_append_sheet(wb, lSh, n);
     else if (src && src.wb && src.wb.Sheets[n]) X.utils.book_append_sheet(wb, src.wb.Sheets[n], n);
   }
   return X.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1113,6 +1168,7 @@ document.addEventListener('click', e => {
     case 'gap': return gapPop(t, t.dataset.pid, t.dataset.w);
     case 'import': return openImport();
     case 'paint': S.paint = t.dataset.code; return render();
+    case 'leave-paint': S.leavePaint = t.dataset.code; return render();
     case 'week-menu': return weekMenu(t, t.dataset.w);
     case 'week-copy': return weekCopy(t.dataset.w);
     case 'week-clear': return weekClear(t.dataset.w);
@@ -1311,6 +1367,99 @@ vEl.addEventListener('keydown', e => {
   else if (e.key === 'ArrowDown') go(perRow); else if (e.key === 'ArrowUp') go(-perRow);
 });
 
+// ---------- Semester / ledighet (day level) + svenska helgdagar ----------
+const LEAVE = {
+  S: { label: 'Semester', bg: '#fde68a', fg: '#7a5800' },
+  K: { label: 'Sjuk', bg: '#ffe7c2', fg: '#8a4b00' },
+  O: { label: 'Övrig ledighet', bg: '#e6e6e2', fg: '#55585e' },
+};
+const holCache = {};
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
+function holidays(y) {
+  if (holCache[y]) return holCache[y];
+  const H = {}; const add = (t, n) => { H[fmt(t)] = n; };
+  add(Date.UTC(y, 0, 1), 'Nyårsdagen'); add(Date.UTC(y, 0, 6), 'Trettondedag jul'); add(Date.UTC(y, 4, 1), 'Första maj'); add(Date.UTC(y, 5, 6), 'Nationaldagen');
+  add(Date.UTC(y, 11, 24), 'Julafton'); add(Date.UTC(y, 11, 25), 'Juldagen'); add(Date.UTC(y, 11, 26), 'Annandag jul'); add(Date.UTC(y, 11, 31), 'Nyårsafton');
+  const e = easter(y); add(e - 2 * DAY, 'Långfredagen'); add(e + DAY, 'Annandag påsk'); add(e + 39 * DAY, 'Kristi himmelsfärd');
+  for (let d = 19; d <= 25; d++) { const t = Date.UTC(y, 5, d); if (new Date(t).getUTCDay() === 5) add(t, 'Midsommarafton'); }
+  return (holCache[y] = H);
+}
+const holidayName = ds => holidays(+ds.slice(0, 4))[ds] || '';
+const holidayDays = w => { let n = 0; for (let i = 0; i < 5; i++) if (holidayName(addDays(w, i))) n++; return n; };
+const leaveDocId = (pid, w) => pid + '_' + w;
+let leaveIdx = null, leaveIdxSrc = null;
+function leaveMap() { if (leaveIdxSrc !== S.leave) { leaveIdx = new Map(); for (const d of S.leave) leaveIdx.set(leaveDocId(d.personId, d.week), d); leaveIdxSrc = S.leave; } return leaveIdx; }
+const leaveAt = (pid, w, i) => { const d = leaveMap().get(leaveDocId(pid, w)); const v = d && d.d ? d.d[i] : ''; return LEAVE[v] ? v : ''; };
+const leaveDays = (pid, w) => { let n = 0; for (let i = 0; i < 5; i++) if (leaveAt(pid, w, i) && !holidayName(addDays(w, i))) n++; return n; };
+const leavePending = new Map(); let leaveFlushT = 0;
+function setLeave(pid, w, i, type) {
+  if (holidayName(addDays(w, +i))) return false;
+  const id = leaveDocId(pid, w); const cur = leaveMap().get(id); const d = { ...((cur && cur.d) || {}) };
+  if (type) d[i] = type; else delete d[i];
+  if (((cur && cur.d) || {})[i] === d[i]) return false;
+  const doc = { id, personId: pid, week: w, d };
+  S.leave = S.leave.filter(x => x.id !== id).concat([doc]);
+  leavePending.set(id, doc); clearTimeout(leaveFlushT); leaveFlushT = setTimeout(flushLeave, 350);
+  return true;
+}
+async function flushLeave() { const items = [...leavePending.values()]; leavePending.clear(); for (const doc of items) { if (Object.keys(doc.d).length) await put('leave', doc.id, doc); else await del('leave', doc.id); } }
+function viewSemester() {
+  const people = visiblePeople();
+  if (!people.length) return emptyState();
+  const ws = weeks(); const today = todayStr(); const nw = nowW(); const sel = S.leavePaint ?? 'S';
+  const pal = Object.entries(LEAVE).map(([k, v]) => `<button class="pc ${sel === k ? 'on' : ''}" data-a="leave-paint" data-code="${k}" style="--bg:${v.bg};--fg:${v.fg}"><b>${k}</b>${v.label}</button>`).join('') + `<button class="pc ${sel === '' ? 'on' : ''}" data-a="leave-paint" data-code="" style="--bg:#fff;--fg:#9aa0a6"><b>–</b>Rensa</button>`;
+  let h1 = '', h2 = '';
+  for (const w of ws) {
+    h1 += `<th colspan="5" class="dwk ${w === nw ? 'now' : ''}" style="cursor:default">${wlabel(w)} <span class="faint">${dshort(w)}</span></th>`;
+    for (let i = 0; i < 5; i++) { const ds = addDays(w, i); const hn = holidayName(ds); h2 += `<th class="dh ${ds === today ? 'today' : ''} ${i === 0 ? 'wkstart' : ''} ${hn ? 'hol' : ''}" title="${esc(hn)}">${DAYN[i][0]}<span>${new Date(parse(ds)).getUTCDate()}</span></th>`; }
+  }
+  let rows = ''; const away = [];
+  for (const p of people) {
+    let cnt = 0; let cells = '';
+    ws.forEach((w, wi) => {
+      const reg = S.absences.filter(a => a.personId === p.id && a.start <= w && w <= a.end);
+      for (let i = 0; i < 5; i++) {
+        const ds = addDays(w, i); const hn = holidayName(ds); const t = leaveAt(p.id, w, i); const col = wi * 5 + i;
+        if (hn) { cells += `<td class="dd ${i === 0 ? 'wkstart' : ''}"><span class="lc hol" title="${esc(hn)}">R</span></td>`; continue; }
+        if (t) { cnt++; away[col] = (away[col] || 0) + 1; }
+        else if (reg.length) away[col] = (away[col] || 0) + 1;
+        const v = LEAVE[t];
+        cells += `<td class="dd ${i === 0 ? 'wkstart' : ''} ${ds === today ? 'today' : ''}"><span class="lc ${t ? 'l' + t : ''} ${!t && reg.length ? 'reg' : ''}" tabindex="0" data-lk="${p.id}|${w}|${i}" title="${esc(p.name)} · ${DAYN[i]} ${dshort(ds)}${v ? ' · ' + v.label : ''}${!t && reg.length ? ' · ' + esc(reg.map(a => a.type).join(', ')) + ' (registrerad per vecka)' : ''}">${t}</span></td>`;
+      }
+    });
+    rows += `<tr><td class="c0"><span class="lnk" data-a="edit-person" data-id="${p.id}">${esc(p.name)}</span> <span class="faint" style="font-size:12px">${esc(p.role || '')}</span></td>${cells}<td class="dsum" style="color:#7a5800">${cnt || ''}</td></tr>`;
+  }
+  const ncol = ws.length * 5;
+  rows += `<tr class="tot"><td class="c0">Borta (personer)</td>${Array.from({ length: ncol }, (_, i) => `<td class="dd ${i % 5 === 0 ? 'wkstart' : ''}"><span class="dt" style="${away[i] ? 'color:#a12a2a;font-weight:600' : ''}">${away[i] || ''}</span></td>`).join('')}<td></td></tr>`;
+  return `<div class="dpal">${S.canWrite ? pal : ''}<span class="sp"></span><span class="faint" style="font-size:12px">${S.canWrite ? 'Välj typ och klicka eller dra över dagarna. Eller markera en dag och tryck S, K eller O. 0 eller Delete rensar.' : ''}</span></div>
+  <div class="panel"><div class="scroller"><table class="g dg"><thead><tr><th class="c0" rowspan="2" style="text-align:left">Person</th>${h1}<th class="dwk" style="cursor:default">Dagar</th></tr><tr>${h2}<th class="dh"></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="legend">${Object.entries(LEAVE).map(([k, v]) => `<span><b style="background:${v.bg};color:${v.fg};text-align:center;font-size:10px;line-height:12px">${k}</b>${v.label}</span>`).join('')}<span><b style="background:#fde8e8;color:#c03030;text-align:center;font-size:10px;line-height:12px">R</b>Röd dag (gäller alla)</span><span>Varje frånvarodag och röd dag drar av en femtedel av veckokapaciteten i Planering, Beläggning och Luckor.</span></div>`;
+}
+let leavePainting = null;
+const lcLook = (c, t) => { c.className = 'lc' + (t ? ' l' + t : ''); c.textContent = t; };
+vEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.lc[data-lk]'); if (!c || !S.canWrite) return;
+  e.preventDefault(); c.focus();
+  const [pid, w, i] = c.dataset.lk.split('|'); const t = S.leavePaint ?? 'S';
+  leavePainting = { t: leaveAt(pid, w, i) === t ? '' : t, seen: new Set() }; leavePaintCell(c);
+});
+function leavePaintCell(c) { if (!leavePainting || leavePainting.seen.has(c.dataset.lk)) return; leavePainting.seen.add(c.dataset.lk); const [pid, w, i] = c.dataset.lk.split('|'); setLeave(pid, w, i, leavePainting.t); lcLook(c, leavePainting.t); }
+vEl.addEventListener('pointerover', e => { if (!leavePainting) return; const c = e.target.closest('.lc[data-lk]'); if (c) leavePaintCell(c); });
+document.addEventListener('pointerup', () => { if (leavePainting) { leavePainting = null; schedule(); } });
+vEl.addEventListener('keydown', e => {
+  const c = e.target; if (!c.classList || !c.classList.contains('lc') || !c.dataset.lk) return;
+  const [pid, w, i] = c.dataset.lk.split('|');
+  const all = [...vEl.querySelectorAll('.lc[data-lk]')]; const idx = all.indexOf(c);
+  const rowOf = el => el.dataset.lk.split('|')[0];
+  const go = d => { const t = all[idx + d]; if (t) { e.preventDefault(); t.focus(); } };
+  const vert = dir => { const key = c.dataset.lk.slice(c.dataset.lk.indexOf('|')); const pids = [...new Set(all.map(rowOf))]; const r = pids.indexOf(pid) + dir; if (r < 0 || r >= pids.length) return; const t = vEl.querySelector(`.lc[data-lk="${CSS.escape(pids[r] + key)}"]`); if (t) { e.preventDefault(); t.focus(); } };
+  const k = e.key.toUpperCase();
+  if (LEAVE[k] && S.canWrite && !e.metaKey && !e.ctrlKey) { e.preventDefault(); setLeave(pid, w, i, k); lcLook(c, k); go(1); schedule(); }
+  else if ((e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') && S.canWrite) { e.preventDefault(); setLeave(pid, w, i, ''); lcLook(c, ''); schedule(); }
+  else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === 'ArrowDown') vert(1); else if (e.key === 'ArrowUp') vert(-1);
+});
+
 // activity-day cells in Beläggning
 function setCodeDays(pid, w, code, proj, n) {
   n = Math.max(0, Math.min(5, Math.round(n)));
@@ -1372,16 +1521,17 @@ vEl.addEventListener('pointerdown', e => {
 });
 
 // toolbar
-$('#prev').onclick = () => { S.start = addW(S.start, -1); render(); };
-$('#next').onclick = () => { S.start = addW(S.start, 1); render(); };
-$('#today').onclick = () => { S.start = addW(nowW(), -1); render(); };
-$('#len').onchange = e => { S.len = +e.target.value; setPref('len', S.len); render(); };
+$('#prev').onclick = () => { if (S.span === 'q') setQuarter(addW(S.start, -1)); else if (S.span === 'r13') S.start = addW(S.start, -13); else S.start = addW(S.start, -1); render(); };
+$('#next').onclick = () => { if (S.span === 'q') setQuarter(addW(S.start, S.len)); else if (S.span === 'r13') S.start = addW(S.start, 13); else S.start = addW(S.start, 1); render(); };
+$('#today').onclick = () => { if (S.span === 'q') setQuarter(nowW()); else S.start = addW(nowW(), -1); render(); };
+$('#len').onchange = e => { const v = e.target.value; if (v === 'q') { S.span = 'q'; setQuarter(addW(S.start, 1)); } else if (v === 'r13') { S.span = 'r13'; S.len = 13; S.start = addW(nowW(), -1); } else { S.span = 'w'; S.len = +v; } setPref('span2', v); render(); };
+{ const sp = S.span; if (sp === 'q') setQuarter(nowW()); else if (sp === 'r13' || !sp) { S.span = 'r13'; S.len = 13; S.start = addW(nowW(), -1); } else { S.span = 'w'; S.len = +sp || 12; } }
 $('#mode').onchange = e => { S.mode = e.target.value; setPref('mode', S.mode); render(); };
 $('#role').onchange = e => { S.role = e.target.value; render(); };
 
 // routing
-const VIEWS = ['planering', 'belaggning', 'gantt', 'luckor', 'register'];
-function route() { const h = location.hash.replace('#', ''); S.view = VIEWS.includes(h) ? h : 'planering'; closeLayer(); render(); }
+const VIEWS = ['planering', 'belaggning', 'semester', 'gantt', 'luckor', 'register'];
+function route() { let h = location.hash.replace('#', ''); if (h === 'teamplan') h = 'semester'; S.view = VIEWS.includes(h) ? h : 'planering'; closeLayer(); render(); }
 window.addEventListener('hashchange', route);
 route();
 connect();

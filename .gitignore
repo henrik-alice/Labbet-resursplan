@@ -1,0 +1,4 @@
+seed.json
+db.json
+*.zip
+node_modules/
