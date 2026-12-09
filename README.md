@@ -22,33 +22,27 @@ Kalendern visar förra veckan, den här veckan och 11 veckor framåt. Den går o
 
 ## Driftsätt på Fly.io
 
-Varje push till `main` deployas automatiskt till Fly via GitHub Actions (`.github/workflows/fly-deploy.yml`).
+Appen `labbet-resursplan` på Fly är kopplad till repot via Flys GitHub-integration. Deploy startas från Fly-dashboarden, eller automatiskt om auto-deploy är påslaget där.
 
-### Engångssetup
+### Engångssetup (i Fly-dashboarden → appen → Secrets)
 
-```bash
-# 1. Byt app-namnet i fly.toml till ditt Fly-app-namn och pusha
-# 2. Volym för datan och lösenord för appen
-fly volumes create data --size 1 --region arn -a <app-namn>
-fly secrets set APP_PASSWORD='välj-ett-starkt-lösenord' -a <app-namn>
+- `APP_PASSWORD`: lösenordet teamet loggar in med (användarnamn valfritt). **Måste sättas**, annars är appen öppen för alla.
+- `SEED_JSON` (valfritt): klistra in innehållet i `seed.json` för att få startdata. Används bara när databasen är tom, alltså första gången.
 
-# 3. Deploy-token till GitHub: lägg utskriften som repo-secret FLY_API_TOKEN
-#    (Settings → Secrets and variables → Actions → New repository secret)
-fly tokens create deploy -a <app-namn>
-```
+Datan sparas på volymen `data` (se `fly.toml`). Kör bara en maskin.
 
-Kör sedan workflowet under fliken **Actions → Deploy till Fly.io → Run workflow**, eller pusha något till `main`. Kör bara **en** maskin (`fly scale count 1`), eftersom datan ligger på en volym.
-
-### Ladda in startdata (en gång)
-
-`seed.json` innehåller kunddata och ligger inte i git. Ladda upp den efter första deployen:
+### Ladda in startdata i efterhand
 
 ```bash
 curl -u team:'ditt-lösenord' -X POST -H 'Content-Type: application/json' \
-  --data-binary @seed.json https://<app-namn>.fly.dev/api/import
+  --data-binary @seed.json https://labbet-resursplan.fly.dev/api/import
 ```
 
-Om databasen redan har data avvisas anropet. Lägg då till `?force=1` på adressen för att ersätta allt. En backup tas automatiskt innan datan ersätts.
+Avvisas om databasen redan har data. Lägg då till `?force=1` för att ersätta allt. En backup tas automatiskt först.
+
+## Uppdatera
+
+Pusha till `main` och deploya från Fly. Datan ligger på volymen och påverkas inte.
 
 ## Backup
 

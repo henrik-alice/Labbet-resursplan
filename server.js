@@ -20,7 +20,8 @@ const INDEX = path.join(__dirname, 'index.html');
 let db = {};
 function load() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); console.log('Läste', DB_FILE); return; } catch {}
-  try { db = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')); console.log('Startar från seed.json'); } catch { db = {}; console.log('Startar tomt'); }
+  try { db = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')); console.log('Startar från seed.json'); }
+  catch { try { db = JSON.parse(process.env.SEED_JSON || ''); console.log('Startar från secret SEED_JSON'); } catch { db = {}; console.log('Startar tomt'); } }
   for (const c of COLS) db[c] = db[c] || {};
   save(true);
 }
