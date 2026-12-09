@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labbet – resursplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f3; --panel:#fff; --ink:#1c1d1f; --mute:#6b6f76; --faint:#9aa0a6; --line:#e4e4df; --line2:#efefea;
+  --acc:#2f5bea; --acc-soft:#e8eefe; --ok:#1f9d63; --ok-soft:#e3f5ec; --warn:#c98a04; --warn-soft:#fdf3d8; --bad:#d23f3f; --bad-soft:#fbe5e5;
+  --free:#0f8a5f; --free-soft:#dff3ea;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --W:54px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;font-size:15px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--acc);display:inline-block}
+nav{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:9px}
+nav a{padding:6px 12px;border-radius:7px;color:var(--mute);text-decoration:none;font-weight:500;font-size:13px}
+nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sp{flex:1}
+.sync{font-size:12px;color:var(--faint)}
+.tool{display:flex;align-items:center;gap:8px;padding:8px 20px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#cfcfc8}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.green{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.green:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.btn.ghost:hover{background:var(--bg);color:var(--ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:3px 8px;font-size:12px}
+select.ctl,input.ctl{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 8px;font-size:13px}
+.lbl{font-size:12px;color:var(--mute)}
+.wk{font-family:var(--mono);font-size:12.5px;padding:0 4px;min-width:118px;text-align:center}
+main{padding:18px 20px 60px}
+.banner{background:var(--warn-soft);border:1px solid #f1dfa6;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .k{font-size:12px;color:var(--mute)}
+.card .v{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--faint);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scroller{overflow:auto;max-height:calc(100vh - 230px)}
+table.g{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:max-content;min-width:100%}
+table.g th,table.g td{border-bottom:1px solid var(--line2);padding:0;height:32px;font-size:13px;white-space:nowrap}
+table.g thead th{position:sticky;top:0;background:#fafaf8;z-index:3;font-weight:500;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line)}
+table.g .c0{position:sticky;left:0;background:var(--panel);z-index:2;width:190px;min-width:190px;max-width:190px;padding:0 10px;border-right:1px solid var(--line);overflow:hidden;text-overflow:ellipsis}
+table.g thead .c0{z-index:4;background:#fafaf8}
+table.g .w{width:var(--W);min-width:var(--W);text-align:center}
+table.g .num{text-align:right;padding:0 10px;min-width:80px}
+table.g .rate{width:58px;min-width:58px;max-width:58px;text-align:right}
+table.g th.w .n{display:block;font-family:var(--mono);color:var(--ink);font-size:12px}
+table.g th.w .d{display:block;font-size:10.5px;color:var(--faint)}
+table.g th.w.now{background:#ffe66d}
+table.g th.w.now .d{color:#6b5a00}
+table.g td.now{box-shadow:inset 1px 0 0 #f2d94e,inset -1px 0 0 #f2d94e}
+tr.ph td{background:#fbfbf9;font-weight:600}
+tr.ph td.c0{background:#fbfbf9}
+tr.ph.malbild td,tr.ph.malbild td.c0{background:#fdfcf6}
+tr.ar td.c0{padding-left:22px;font-weight:400;color:var(--ink)}
+tr.ar.malbild td{color:#55585e}
+tr.add td{height:28px}
+tr.tot td{background:#f3f3ef;font-weight:600;border-top:1px solid var(--line)}
+tr.tot td.c0{background:#f3f3ef}
+.cell{width:100%;height:31px;border:0;background:transparent;text-align:center;font-family:var(--mono);font-size:12.5px;outline:none;padding:0}
+.cell:focus{background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc)}
+.cell.has{background:#eef2ff}
+.malbild .cell.has{background:repeating-linear-gradient(135deg,#fff7df,#fff7df 5px,#fffbee 5px,#fffbee 10px)}
+.cell.abs{color:var(--bad)}
+.rin{width:100%;border:0;background:transparent;text-align:right;font-family:var(--mono);font-size:12px;padding:0 6px;height:31px;outline:none}
+.rin:focus{background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc)}
+.pill{display:inline-block;white-space:nowrap;flex-shrink:0;align-self:flex-start;font-size:11px;font-weight:600;padding:1px 6px;border-radius:20px;vertical-align:1px;margin-left:5px}
+.pill.signerat{background:var(--ok-soft);color:var(--ok)}
+.pill.malbild{background:var(--warn-soft);color:var(--warn)}
+.pill.akt{background:var(--acc-soft);color:var(--acc)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:0}
+.lnk{cursor:pointer}
+.lnk:hover{text-decoration:underline}
+.mute{color:var(--mute)} .faint{color:var(--faint)}
+.mono{font-family:var(--mono)}
+/* heatmap */
+.hm{display:block;height:31px;line-height:31px;text-align:center;font-family:var(--mono);font-size:12.5px;cursor:pointer;margin:0 1px;border-radius:4px}
+.hm.l0{background:#f3f4f6;color:var(--faint)}
+.hm.l1{background:#e5edfd}
+.hm.l2{background:#c9d8fb}
+.hm.l3{background:#bfe8d3;color:#0d5c3c}
+.hm.l4{background:#fbe2a5;color:#7a5200}
+.hm.l5{background:#f6b5b5;color:#8c1f1f}
+.hm.off{background:repeating-linear-gradient(135deg,#eee,#eee 4px,#f8f8f8 4px,#f8f8f8 8px);color:var(--faint)}
+.hm.sub{background:transparent;cursor:default;color:var(--mute)}
+.fr{display:block;height:31px;line-height:31px;text-align:center;font-family:var(--mono);font-size:12.5px;margin:0 1px;border-radius:4px;color:var(--faint)}
+.fr.y{background:var(--free-soft);color:var(--free);font-weight:600;cursor:pointer}
+.fr.y.big{background:#bfe8d3}
+.fr.neg{color:var(--bad)}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mute);margin:10px 2px 0;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{display:inline-block;width:14px;height:12px;border-radius:3px}
+.tg{cursor:pointer;color:var(--faint);display:inline-block;width:16px;user-select:none}
+/* gantt */
+.gantt{position:relative}
+.grow{display:flex;height:36px;border-bottom:1px solid var(--line2)}
+.grow.sub{height:30px}
+.glab{position:sticky;left:0;z-index:2;background:var(--panel);width:190px;min-width:190px;border-right:1px solid var(--line);padding:0 12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+.grow.sub .glab{padding-left:30px;color:var(--mute)}
+.gtl{position:relative;flex:none}
+.gcol{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.gcol.now{background:rgba(255,214,0,.12)}
+.bar{position:absolute;top:6px;height:24px;border-radius:6px;color:#fff;font-size:12px;font-weight:500;padding:0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;user-select:none;touch-action:none}
+.grow.sub .bar{top:5px;height:20px;font-size:11.5px;cursor:grab}
+.bar.malbild{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.22) 6px,transparent 6px,transparent 12px)}
+.bar .rh,.bar .lh{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}
+.bar .rh{right:0}.bar .lh{left:0}
+.bar.drag{opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:grabbing}
+.bar .seg{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.35);font-family:var(--mono);font-size:10.5px;display:flex;align-items:center;justify-content:center}
+.ghead{display:flex;position:sticky;top:0;z-index:3;background:#fafaf8;border-bottom:1px solid var(--line)}
+.ghead .glab{background:#fafaf8;color:var(--mute);font-size:12px;height:44px}
+.ghead .wh{width:var(--W);text-align:center;font-size:12px;padding-top:5px}
+.ghead .wh .n{display:block;font-family:var(--mono)}
+.ghead .wh .d{display:block;font-size:10.5px;color:var(--faint)}
+.ghead .wh.now{background:#ffe66d}
+.ghead .wh.now .d{color:#6b5a00}
+/* dagar */
+.dpal{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pc{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px 5px 6px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+.pc b{display:inline-flex;width:20px;height:20px;border-radius:5px;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:12px;border:1px solid rgba(0,0,0,.06)}
+.pc.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+table.dg th.dwk{text-align:center;font-size:12px;color:var(--ink);cursor:pointer;border-left:1px solid var(--line);height:26px}
+table.dg th.dwk:hover{background:#f0f0eb}
+table.dg th.dwk.now{background:#ffe66d}
+table.dg thead tr:nth-child(2) th{top:26px}
+table.dg th.dh{width:28px;min-width:28px;text-align:center;font-size:11px;padding:2px 0;height:30px}
+table.dg th.dh span{display:block;font-size:10px;color:var(--faint)}
+table.dg th.dh.today{background:#ffe66d}
+table.dg .wkstart{border-left:1px solid var(--line)}
+table.dg td.dd{width:28px;min-width:28px;text-align:center}
+table.dg td.dd.today{background:#fffbe0}
+.dc{display:block;margin:2px 1px;height:26px;line-height:26px;border-radius:5px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;user-select:none;outline:none;color:transparent;background:#f6f6f3}
+.dc:hover{box-shadow:inset 0 0 0 1px #c9c9c2}
+.dc:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.dc.c1{background:#dbe5ff;color:#1e3fae}.dc.c2{background:#c9ecd9;color:#0d5c3c}.dc.c3{background:#fde1bd;color:#8a4b00}
+.dc.c4{background:repeating-linear-gradient(135deg,#e4e4e0,#e4e4e0 4px,#f1f1ee 4px,#f1f1ee 8px);color:#6b6f76}
+.dc.hasp{box-shadow:inset 0 -3px 0 var(--pc)}
+.dc.hasp:focus{box-shadow:inset 0 -3px 0 var(--pc),inset 0 0 0 2px var(--ink)}
+.dc.absw{background:repeating-linear-gradient(135deg,#fbe5e5,#fbe5e5 4px,#fdf3f3 4px,#fdf3f3 8px)}
+.dt{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+td.dsum{text-align:center;font-family:var(--mono);font-size:12px;font-weight:600;min-width:26px;border-left:1px solid var(--line2)}
+.ro .dc{pointer-events:none}
+.cbadge{display:inline-flex;width:15px;height:15px;border-radius:4px;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:600;margin-right:6px;vertical-align:-2px}
+tr.crow td{height:26px}
+tr.crow .hm.sub{height:25px;line-height:25px}
+.acell{width:100%;height:25px;border:0;background:transparent;text-align:center;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--fg);outline:none;padding:0;border-radius:4px}
+.acell.has{background:var(--bg)}
+.acell:hover{box-shadow:inset 0 0 0 1px #d7d7d0}
+.acell:focus{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+/* register */
+.reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.reg h3{margin:0;font-size:14px;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:7px 14px;border-bottom:1px solid var(--line)}
+table.t td{padding:7px 14px;border-bottom:1px solid var(--line2)}
+table.t tr.r{cursor:pointer}
+table.t tr.r:hover td{background:#fafaf8}
+table.t .n{text-align:right;font-variant-numeric:tabular-nums}
+/* luckor */
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.act h4{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.act .meta{font-size:12px;color:var(--mute)}
+.act .fits{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{border:1px solid #bfe3d1;background:var(--free-soft);color:var(--free);border-radius:20px;font-size:11.5px;padding:2px 8px;cursor:pointer;font-weight:500}
+.chip:hover{background:#c9eddb}
+h2.sec{font-size:14px;margin:22px 0 4px;font-weight:600}
+p.sub{margin:0 0 10px;color:var(--mute);font-size:13px}
+/* modal & popover */
+.ov{position:fixed;inset:0;background:rgba(20,22,26,.32);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px;overflow:auto}
+.mod{background:var(--panel);border-radius:14px;width:min(480px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mod h3{margin:0;padding:16px 18px 6px;font-size:16px}
+.mod .bd{padding:8px 18px 4px;display:grid;gap:11px}
+.mod .ft{display:flex;gap:8px;padding:14px 18px 16px;align-items:center}
+.f label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.f input:not([type=checkbox]):not([type=color]),.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--acc-soft);border-color:var(--acc)}
+.f .hint{font-size:11.5px;color:var(--faint);margin-top:3px}
+.f.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f.chk label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;margin:0}
+.pop{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.16);width:310px;padding:12px 14px;font-size:13px}
+.pop h4{margin:0 0 2px;font-size:14px}
+.pop .li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line2)}
+.pop .li:last-of-type{border-bottom:0}
+.pop .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1d1f;color:#fff;padding:9px 14px;border-radius:9px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{background:var(--panel);border:1px dashed #d7d7d0;border-radius:12px;padding:36px;text-align:center;color:var(--mute)}
+.empty h3{color:var(--ink);margin:0 0 6px}
+.ro .cell,.ro .rin{pointer-events:none}
+@media (max-width:700px){main{padding:12px}.hrow,.tool{padding-left:12px;padding-right:12px}table.g .c0,.glab{min-width:150px;max-width:150px;width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand"><i></i>Labbet · resursplan</div>
+    <nav id="nav">
+      <a href="#planering" data-v="planering">Planering</a>
+      <a href="#belaggning" data-v="belaggning">Beläggning</a>
+      <a href="#gantt" data-v="gantt">Gantt</a>
+      <a href="#luckor" data-v="luckor">Luckor &amp; aktiviteter</a>
+      <a href="#register" data-v="register">Register</a>
+    </nav>
+    <div class="sp"></div>
+    <span class="sync" id="sync">Ansluter…</span>
+  </div>
+  <div class="tool" id="tool">
+    <button class="btn ghost" id="prev" title="Föregående vecka">‹</button>
+    <span class="wk" id="wklabel"></span>
+    <button class="btn ghost" id="next" title="Nästa vecka">›</button>
+    <button class="btn sm" id="today">Idag</button>
+    <select class="ctl" id="len" title="Antal veckor">
+      <option value="8">8 veckor</option><option value="10">10 veckor</option><option value="12">12 veckor</option><option value="16">16 veckor</option><option value="26">26 veckor</option><option value="52">52 veckor</option>
+    </select>
+    <span class="lbl" style="margin-left:8px">Läge</span>
+    <select class="ctl" id="mode" title="Vad räknas som bokat">
+      <option value="signerat">Signerat</option>
+      <option value="viktat">Viktat (timmar × sannolikhet)</option>
+      <option value="malbild">Allt (oviktat)</option>
+    </select>
+    <select class="ctl" id="role"><option value="">Alla roller</option></select>
+    <div class="sp"></div>
+    <span id="addbtns"></span>
+  </div>
+</header>
+<main id="view"></main>
+<div id="layer"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+// ---------- utils ----------
+const DAY = 864e5;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const fmt = t => new Date(t).toISOString().slice(0, 10);
+const monday = s => { const t = parse(s); return fmt(t - ((new Date(t).getUTCDay() + 6) % 7) * DAY); };
+const addW = (s, n) => fmt(parse(s) + n * 7 * DAY);
+const wdiff = (a, b) => Math.round((parse(b) - parse(a)) / (7 * DAY));
+const todayStr = () => { const d = new Date(); return fmt(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };
+const isoWeek = s => { const m = monday(s); const th = parse(m) + 3 * DAY; const y = new Date(th).getUTCFullYear(); const j4 = Date.UTC(y, 0, 4); const j4m = j4 - ((new Date(j4).getUTCDay() + 6) % 7) * DAY; return { w: 1 + Math.round((parse(m) - j4m) / (7 * DAY)), y }; };
+const MONTHS = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const dshort = s => { const d = new Date(parse(s)); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; };
+const wlabel = s => 'v' + isoWeek(s).w;
+const nf = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 0 });
+const n1 = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ','); };
+const kr = v => nf.format(Math.round(v)) + ' kr';
+const msek = v => Math.abs(v) >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + ' Mkr' : Math.abs(v) >= 1e4 ? nf.format(Math.round(v / 1000)) + ' tkr' : kr(v);
+const num = v => { if (v === '' || v == null) return 0; const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(x) ? x : 0; };
+const PALETTE = ['#2f5bea','#0f8a5f','#c2410c','#7c3aed','#0e7490','#be185d','#4d7c0f','#b45309','#475569','#9333ea','#0369a1','#dc2626'];
+const ABS_TYPES = ['Semester','Föräldraledighet','Sjukfrånvaro','Utbildning','Intern tid','Övrigt'];
+const COLS = ['people','projects','allocations','absences','activities','days'];
+
+// ---------- state ----------
+const LS = (() => { try { return window.localStorage; } catch { return null; } })();
+const pref = (k, d) => { try { const v = LS && LS.getItem('rp_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const setPref = (k, v) => { try { LS && LS.setItem('rp_' + k, JSON.stringify(v)); } catch {} };
+const S = {
+  people: [], projects: [], allocations: [], absences: [], activities: [], days: [], paint: '1', paintProj: '', extraClients: {},
+  confirmed: new Set(), db: null, canWrite: true, status: 'loading',
+  view: 'planering',
+  start: addW(monday(todayStr()), -1),
+  len: pref('len', 12), mode: pref('mode', 'viktat'), role: '',
+  open: new Set(), collapsed: new Set(pref('collapsed', [])),
+};
+const weeks = () => Array.from({ length: S.len }, (_, i) => addW(S.start, i));
+const nowW = () => monday(todayStr());
+const byId = (col, id) => S[col].find(x => x.id === id);
+const sortPeople = arr => arr.slice().sort((a, b) => (a.role || '').localeCompare(b.role || '', 'sv') || (a.name || '').localeCompare(b.name || '', 'sv'));
+const visiblePeople = () => sortPeople(S.people.filter(p => p.active !== false && (!S.role || p.role === S.role)));
+const projOrder = p => (p.status === 'signerat' ? 0 : 1);
+const sortedProjects = () => S.projects.slice().sort((a, b) => projOrder(a) - projOrder(b) || (a.name || '').localeCompare(b.name || '', 'sv'));
+
+// ---------- model ----------
+function factor(proj) {
+  if (!proj) return 0;
+  if (proj.status === 'signerat') return 1;
+  if (S.mode === 'signerat') return 0;
+  if (S.mode === 'viktat') return Math.max(0, Math.min(100, num(proj.probability))) / 100;
+  return 1;
+}
+const hoursAt = (a, w) => num(a.hours && a.hours[w]);
+const rateOf = a => { const p = byId('projects', a.projectId); if (p && p.billable === false) return 0; return num(a.rate); };
+function absenceHours(person, w) {
+  const cap = num(person.capacity) || 40; let h = 0;
+  for (const a of S.absences) if (a.personId === person.id && a.start <= w && w <= a.end) h += (a.hours === '' || a.hours == null) ? cap : num(a.hours);
+  h += ledigHours(person.id, w);
+  return Math.min(cap, h);
+}
+const avail = (person, w) => Math.max(0, (num(person.capacity) || 40) - absenceHours(person, w));
+// hours a client gets from its activity rows (Planering/Genomförande/Operations); null when none are filled in
+function clientActHours(pid, w, projId) { const m = actMap(pid, w); let t = 0, any = false; for (const c of ['1', '2', '3']) { const k = actKey(c, projId); if (k in m) { any = true; t += num(m[k]); } } return any ? t : null; }
+// booked time = the time-code hours (Planering/Genomförande/Operations) per client; Planering-tab hours are not counted here
+function bookedList(person, w) {
+  const out = []; const done = new Set();
+  for (const k of Object.keys(actMap(person.id, w))) {
+    const [c, pj] = k.split('|'); if (c === '4' || done.has(pj)) continue; done.add(pj);
+    const p = pj ? byId('projects', pj) : null; if (pj && !p) continue;
+    const t = clientActHours(person.id, w, pj) || 0; if (!(t > 0)) continue;
+    const f = p ? factor(p) : 1; const a = p ? S.allocations.find(x => x.personId === person.id && x.projectId === pj) || null : null;
+    out.push({ a, p, raw: t, h: t * f, f, fromAct: true });
+  }
+  return out;
+}
+const booked = (person, w) => bookedList(person, w).reduce((s, x) => s + x.h, 0);
+const freeH = (person, w) => avail(person, w) - booked(person, w);
+function allocSpan(a) {
+  const ks = Object.keys(a.hours || {}).filter(k => num(a.hours[k]) > 0).sort();
+  return ks.length ? [ks[0], ks[ks.length - 1]] : null;
+}
+function revenue(filterFn) { // in window, by mode
+  let s = 0;
+  for (const a of S.allocations) { const p = byId('projects', a.projectId); if (!p || (filterFn && !filterFn(p))) continue; const r = rateOf(a); if (!r) continue; for (const w of weeks()) s += hoursAt(a, w) * r * factor(p); }
+  return s;
+}
+
+// ---------- db ----------
+const toast = (msg, ms = 2600) => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
+function onErr(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument') { S.canWrite = false; document.body.classList.add('ro'); toast('Du har läsbehörighet – ändringar sparas inte.'); render(); }
+  else if (c === 'quota_exceeded') toast('Lagringsgränsen är nådd – ta bort gamla poster.');
+  else if (c === 'resource_exhausted') toast('För många ändringar på kort tid – vänta ett ögonblick.');
+  else toast('Kunde inte spara (' + (c || 'fel') + ').');
+}
+const clean = o => { const r = { ...o }; delete r.id; return r; };
+async function put(col, id, data) {
+  if (!S.db) { toast('Datalagret är inte anslutet.'); return null; }
+  try {
+    if (id) { await S.db.collection(col).doc(id).set(clean(data)); return id; }
+    const ref = await S.db.collection(col).add(clean(data)); return ref.id;
+  } catch (e) {
+    if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); try { if (id) { await S.db.collection(col).doc(id).set(clean(data)); return id; } const ref = await S.db.collection(col).add(clean(data)); return ref.id; } catch (e2) { onErr(e2); return null; } }
+    onErr(e); return null;
+  }
+}
+async function del(col, id) { if (!S.db) return; try { await S.db.collection(col).doc(id).delete(); } catch (e) { onErr(e); } }
+
+// Local fallback store (exported copy / outside claude.ai): same API subset, kept in this browser
+function localDb() {
+  const KEY = 'rp_localdb_v1'; let data = {};
+  try { data = JSON.parse((LS && LS.getItem(KEY)) || '{}') || {}; } catch { data = {}; }
+  const subs = {}; let n = Date.now();
+  const save = () => { try { LS && LS.setItem(KEY, JSON.stringify(data)); } catch {} };
+  const emit = col => (subs[col] || []).forEach(cb => cb({ docs: Object.entries(data[col] || {}).map(([id, d]) => ({ id, exists: true, data: () => d, metadata: {} })), metadata: { fromCache: false, hasPendingWrites: false } }));
+  const coll = col => ({
+    onSnapshot(cb) { (subs[col] = subs[col] || []).push(cb); setTimeout(() => emit(col), 0); return () => { subs[col] = subs[col].filter(x => x !== cb); }; },
+    async add(d) { const id = 'l' + (n++).toString(36); (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(d)); save(); setTimeout(() => emit(col), 0); return { id }; },
+    doc(id) { return { async set(d) { (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(d)); save(); setTimeout(() => emit(col), 0); }, async delete() { if (data[col]) delete data[col][id]; save(); setTimeout(() => emit(col), 0); } }; },
+  });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { data = JSON.parse(e.newValue || '{}') || {}; } catch {} COLS.forEach(emit); } });
+  return { collection: coll };
+}
+async function connect() {
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude?.use?.('db') ?? null, window.claude?.use?.('user') ?? null]); } catch {}
+  if (user) { try { const c = await user.can('data.write'); if (c === false) { S.canWrite = false; document.body.classList.add('ro'); } } catch {} }
+  if (!db) { db = localDb(); S.local = true; S.canWrite = true; document.body.classList.remove('ro'); }
+  S.db = db;
+  const timer = setTimeout(() => { if (S.status === 'loading') { S.status = 'slow'; render(); } }, 10000);
+  for (const col of COLS) {
+    db.collection(col).onSnapshot(snap => {
+      S[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) S.confirmed.add(col);
+      if (S.confirmed.size === COLS.length && S.status !== 'ok') { S.status = 'ok'; clearTimeout(timer); if (S.local && !S.people.length && !S.projects.length && !$('#layer').innerHTML) setTimeout(openImport, 50); }
+      schedule();
+    }, err => { clearTimeout(timer); S.status = 'err'; S.errCode = err && err.code; schedule(); });
+  }
+}
+
+// ---------- rendering ----------
+let rq = 0;
+function schedule() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; render(); }); }
+function render() {
+  const act = document.activeElement;
+  if (act && act.dataset && act.dataset.dirty === '1') { S.deferred = true; return; }
+  const focusKey = act && act.dataset ? act.dataset.k : null; const focusDk = act && act.dataset ? act.dataset.dk : null;
+  const sc = $('#view .scroller'); const pos = sc ? [sc.scrollLeft, sc.scrollTop] : null;
+
+  syncHeader();
+  const v = $('#view');
+  const pre = banner();
+  if (S.view === 'planering') v.innerHTML = pre + viewPlanering();
+  else if (S.view === 'dagar') v.innerHTML = pre + viewDagar();
+  else if (S.view === 'belaggning') v.innerHTML = pre + viewBelaggning();
+  else if (S.view === 'gantt') v.innerHTML = pre + viewGantt();
+  else if (S.view === 'luckor') v.innerHTML = pre + viewLuckor();
+  else v.innerHTML = pre + viewRegister();
+
+  const sc2 = $('#view .scroller'); if (sc2 && pos && S._lastView === S.view) { sc2.scrollLeft = pos[0]; sc2.scrollTop = pos[1]; }
+  S._lastView = S.view;
+  if (focusKey) { const el = $(`[data-k="${CSS.escape(focusKey)}"]`); if (el) { el.focus(); if (el.select) el.select(); } }
+  if (focusDk) { const el = $(`[data-dk="${CSS.escape(focusDk)}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function syncHeader() {
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === S.view));
+  const ws = weeks();
+  $('#wklabel').textContent = `${wlabel(ws[0])} – ${wlabel(ws[ws.length - 1])}  ${isoWeek(ws[ws.length - 1]).y}`;
+  $('#len').value = String(S.len); $('#mode').value = S.mode;
+  const roles = [...new Set(S.people.map(p => p.role).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv'));
+  const rs = $('#role'); const cur = S.role;
+  rs.innerHTML = '<option value="">Alla roller</option>' + roles.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
+  rs.style.display = roles.length ? '' : 'none';
+  const st = { loading: 'Ansluter…', slow: 'Datalagret svarar inte ännu – data kan vara inaktuell', ok: S.local ? 'Lokalt läge · sparas bara i den här webbläsaren' : S.canWrite ? 'Sparas automatiskt · delas med teamet' : 'Endast läsläge', nodb: 'Ej ansluten – öppna sidan inloggad på claude.ai', err: 'Anslutningen bröts – ladda om sidan' }[S.status];
+  $('#sync').textContent = st;
+  const W = S.canWrite;
+  const btns = {
+    planering: W ? `<button class="btn green" data-a="import">Ladda in data</button> <button class="btn" data-a="new-person">+ Person</button> <button class="btn pri" data-a="new-project">+ Affär</button>` : '',
+    dagar: W ? `<button class="btn" data-a="new-absence">+ Frånvaro</button>` : '',
+    belaggning: W ? `<button class="btn" data-a="new-absence">+ Frånvaro</button> <button class="btn pri" data-a="new-project">+ Affär</button>` : '',
+    gantt: W ? `<button class="btn pri" data-a="new-project">+ Affär</button>` : '',
+    luckor: W ? `<button class="btn pri" data-a="new-activity">+ Aktivitet</button>` : '',
+    register: W ? `<button class="btn green" data-a="import">Ladda in data</button> <button class="btn" data-a="new-person">+ Person</button> <button class="btn" data-a="new-absence">+ Frånvaro</button> <button class="btn pri" data-a="new-activity">+ Aktivitet</button>` : '',
+  };
+  let ab = btns[S.view] || ''; if (S.local && W && !ab.includes('data-a="import"')) ab = '<button class="btn green" data-a="import">Ladda in data</button> ' + ab;
+  if (S.people.length || S.projects.length) ab = '<button class="btn" data-a="save-excel" title="Spara planeringen till en Excel-fil">Exportera ut data</button> ' + ab;
+  $('#addbtns').innerHTML = ab;
+}
+function banner() { return ''; }
+function weekHead(extraLeft = '', extraRight = '') {
+  const nw = nowW();
+  return weeks().map(w => `<th class="w ${w === nw ? 'now' : ''}"><span class="n">${wlabel(w)}</span><span class="d">${dshort(w)}</span></th>`).join('');
+}
+function emptyState() {
+  if (S.status === 'loading') return `<div class="empty">Laddar…</div>`;
+  if (S.local) return `<div class="empty"><h3>Välj data att ladda in</h3>Välj ett Excel-ark med kund/affär, sannolikhet %, Anställd, Timpris och veckor (v45, v46 …).<br>Datan sparas i den här webbläsaren.<br><br><button class="btn green" data-a="import" style="font-size:14px;padding:9px 16px">Ladda in data</button> &nbsp;<button class="btn ghost" data-a="new-person">eller börja från tomt</button></div>`;
+  if (S.status === 'nodb') return `<div class="empty"><h3>Datalagret är inte tillgängligt</h3>Öppna sidan inloggad på claude.ai för att se och spara teamets planering.</div>`;
+  return `<div class="empty"><h3>Kom igång</h3>1. Lägg till personer · 2. Skapa affärer med sannolikhet (100 % = signerat) · 3. Fyll i timmar per vecka<br><br>${S.canWrite ? '<button class="btn pri" data-a="new-person">+ Lägg till första personen</button>' : ''}</div>`;
+}
+
+// ----- Planering (spreadsheet-like) -----
+function viewPlanering() {
+  if (!S.people.length && !S.projects.length) return emptyState();
+  const ws = weeks(); const nw = nowW();
+  const sig = revenue(p => p.status === 'signerat');
+  const pipeW = (() => { let s = 0; for (const a of S.allocations) { const p = byId('projects', a.projectId); if (!p || p.status === 'signerat') continue; const r = rateOf(a); for (const w of ws) s += hoursAt(a, w) * r * num(p.probability) / 100; } return s; })();
+  const pipeFull = (() => { let s = 0; for (const a of S.allocations) { const p = byId('projects', a.projectId); if (!p || p.status === 'signerat') continue; const r = rateOf(a); for (const w of ws) s += hoursAt(a, w) * r; } return s; })();
+  const modeRev = revenue();
+  let freeTot = 0, freeVal = 0;
+  for (const p of visiblePeople()) for (const w of ws) { const f = freeH(p, w); if (f > 0) { freeTot += f; freeVal += f * num(p.rate); } }
+  const cards = `<div class="cards">
+    <div class="card"><div class="k">Signerat · ${S.len} v</div><div class="v">${msek(sig)}</div><div class="s">Fakturerbart i fönstret</div></div>
+    <div class="card"><div class="k">Pipeline · viktad</div><div class="v">${msek(pipeW)}</div><div class="s">Oviktat ${msek(pipeFull)}</div></div>
+    <div class="card"><div class="k">Run-rate 52 v (${modeLabel()})</div><div class="v">${msek(modeRev / S.len * 52)}</div><div class="s">${msek(modeRev)} / ${S.len} v × 52</div></div>
+    <div class="card"><div class="k">Luckor att sälja</div><div class="v">${nf.format(Math.round(freeTot))} h</div><div class="s">≈ ${msek(freeVal)} till listpris</div></div>
+  </div>`;
+  let rows = '';
+  const totH = {}, totK = {}; ws.forEach(w => { totH[w] = 0; totK[w] = 0; });
+  let gH = 0, gK = 0;
+  for (const p of sortedProjects()) {
+    const allocs = S.allocations.filter(a => a.projectId === p.id).sort((a, b) => (byId('people', a.personId)?.name || '').localeCompare(byId('people', b.personId)?.name || '', 'sv'));
+    if (S.role && !allocs.some(a => byId('people', a.personId)?.role === S.role) && allocs.length) continue;
+    const f = factor(p);
+    const pw = ws.map(w => allocs.reduce((s, a) => s + hoursAt(a, w), 0));
+    const pH = pw.reduce((s, x) => s + x, 0);
+    const pK = allocs.reduce((s, a) => s + ws.reduce((t, w) => t + hoursAt(a, w), 0) * rateOf(a), 0);
+    const coll = S.collapsed.has(p.id);
+    const prob = '';
+    rows += `<tr class="ph ${p.status}"><td class="c0"><span class="tg" data-a="toggle-proj" data-id="${p.id}">${coll ? '▸' : '▾'}</span><span class="dot" style="background:${esc(p.color || '#888')}"></span><span class="lnk" data-a="edit-project" data-id="${p.id}">${esc(p.name)}</span><span class="pill ${p.status}" title="${p.status === 'signerat' ? 'Signerat' : num(p.probability) + ' % sannolikhet'}">${p.status === 'signerat' ? 'Sign.' : num(p.probability) + ' %'}</span>${p.activity ? '<span class="pill akt" title="Aktivitet">A</span>' : ''}${prob}</td><td class="rate faint" style="font-weight:400;font-size:12px;padding-right:8px">${p.billable === false ? 'Intern' : ''}</td>${pw.map((h, i) => `<td class="w ${ws[i] === nw ? 'now' : ''}">${h ? `<span class="mono">${n1(h)}</span>` : ''}</td>`).join('')}<td class="num">${pH ? n1(pH) : ''}</td><td class="num">${pK ? kr(pK) : ''}</td></tr>`;
+    for (const a of allocs) {
+      const per = byId('people', a.personId); if (S.role && per?.role !== S.role) continue;
+      const r = rateOf(a); let aH = 0;
+      const cells = ws.map(w => { const h = hoursAt(a, w); aH += h; totH[w] += h * f; totK[w] += h * r * f; const ab = per && absenceHours(per, w) > 0; return `<td class="w ${w === nw ? 'now' : ''}"><input class="cell ${h ? 'has' : ''} ${ab ? 'abs' : ''}" data-k="${a.id}|${w}" data-alloc="${a.id}" data-w="${w}" value="${h ? n1(h) : ''}" inputmode="decimal" ${S.canWrite ? '' : 'readonly'} title="${ab ? 'Frånvaro denna vecka' : ''}"></td>`; }).join('');
+      gH += aH * f; gK += aH * r * f;
+      if (coll) continue;
+      rows += `<tr class="ar ${p.status}"><td class="c0"><span class="lnk" data-a="edit-alloc" data-id="${a.id}">${esc(per ? per.name : '(borttagen person)')}</span>${per?.role ? ` <span class="faint" style="font-size:12px">${esc(per.role)}</span>` : ''}</td><td class="rate"><input class="rin" data-k="rate|${a.id}" data-rate="${a.id}" value="${num(a.rate) ? nf.format(num(a.rate)) : '0'}" inputmode="decimal" ${S.canWrite ? '' : 'readonly'} title="Timpris kr"></td>${cells}<td class="num">${aH ? n1(aH) : ''}</td><td class="num">${aH && r ? kr(aH * r) : ''}</td></tr>`;
+    }
+    if (!coll && S.canWrite) rows += `<tr class="add"><td class="c0" style="padding-left:16px"><button class="btn ghost sm" data-a="new-alloc" data-pid="${p.id}">+ person</button></td><td colspan="${ws.length + 3}"></td></tr>`;
+  }
+  rows += `<tr class="tot"><td class="c0">Timmar (${modeLabel()})</td><td></td>${ws.map(w => `<td class="w mono">${totH[w] ? n1(totH[w]) : ''}</td>`).join('')}<td class="num">${n1(gH)}</td><td></td></tr>`;
+  rows += `<tr class="tot"><td class="c0">Intäkt (${modeLabel()})</td><td></td>${ws.map(w => `<td class="w mono" style="font-size:11px">${totK[w] ? Math.round(totK[w] / 1000) + 'k' : ''}</td>`).join('')}<td></td><td class="num">${kr(gK)}</td></tr>`;
+  return cards + `<div class="panel"><div class="scroller"><table class="g"><thead><tr><th class="c0" style="text-align:left">Affär / person</th><th class="rate" style="padding-right:6px;text-align:right">kr/h</th>${weekHead()}<th class="num">Tim</th><th class="num">SEK</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="legend"><span><b style="background:#eef2ff"></b>Signerat</span><span><b style="background:repeating-linear-gradient(135deg,#fff7df,#fff7df 3px,#fffbee 3px,#fffbee 6px);border:1px solid #f1dfa6"></b>Pipeline (under 100 %)</span><span><b style="color:var(--bad);text-align:center;font-size:10px;line-height:12px">40</b>Rött tal = personen har frånvaro den veckan</span><span>Skriv timmar direkt i cellerna. Enter går nedåt, piltangenter flyttar.</span></div>`;
+}
+const modeLabel = () => ({ signerat: 'signerat', viktat: 'viktat', malbild: 'oviktat' }[S.mode]);
+
+// ----- Beläggning heatmap -----
+function lvl(ratio, av, bk) {
+  if (av <= 0) return bk > 0 ? 'l5' : 'off';
+  if (bk <= 0) return 'l0';
+  if (ratio < .5) return 'l1'; if (ratio < .8) return 'l2'; if (ratio <= 1.0001) return 'l3'; if (ratio <= 1.1) return 'l4'; return 'l5';
+}
+function viewBelaggning() {
+  const people = visiblePeople();
+  if (!people.length) return emptyState();
+  const ws = weeks(); const nw = nowW();
+  let rows = ''; const tB = {}, tA = {}; ws.forEach(w => { tB[w] = 0; tA[w] = 0; });
+  for (const p of people) {
+    let sB = 0, sA = 0;
+    const cells = ws.map(w => { const av = avail(p, w), bk = booked(p, w); sB += bk; sA += av; tB[w] += bk; tA[w] += av; const r = av ? bk / av : 0; return `<td class="w ${w === nw ? 'now' : ''}"><span class="hm ${lvl(r, av, bk)}" data-a="cell" data-pid="${p.id}" data-w="${w}" title="${n1(bk)} av ${n1(av)} h">${av <= 0 && !bk ? '–' : n1(bk)}</span></td>`; }).join('');
+    const open = S.open.has(p.id);
+    rows += `<tr><td class="c0"><span class="tg" data-a="toggle-person" data-id="${p.id}">${open ? '▾' : '▸'}</span><span class="lnk" data-a="edit-person" data-id="${p.id}">${esc(p.name)}</span> <span class="faint" style="font-size:12px">${esc(p.role || '')}</span></td>${cells}<td class="num"><b>${sA ? Math.round(sB / sA * 100) : 0} %</b></td><td class="num mono faint" style="font-size:12px">${n1(sA - sB)} h</td></tr>`;
+    if (open) {
+      const codeRows = (projId, indent) => {
+        let out = '';
+        for (const k of Object.keys(DAYCODES)) {
+          if (projId && k === '4') continue; // Ledig is never tied to a client
+          const vals = ws.map(w => actHours(p.id, w, k, projId));
+          if (!projId && k !== '4' && !vals.some(Boolean)) continue;
+          out += `<tr class="crow"><td class="c0" style="padding-left:${indent}px;font-size:12px;color:${DAYCODES[k].fg}"><span class="cbadge" style="background:${DAYCODES[k].bg};color:${DAYCODES[k].fg}">${k}</span>${DAYCODES[k].short}</td>${vals.map((v, i) => `<td class="w ${ws[i] === nw ? 'now' : ''}"><input class="acell ${v ? 'has' : ''}" style="--fg:${DAYCODES[k].fg};--bg:${DAYCODES[k].bg}" data-k="ak|${p.id}|${ws[i]}|${k}|${projId}" data-ak="${p.id}|${ws[i]}|${k}|${projId}" value="${v ? n1(v) : ''}" inputmode="decimal" maxlength="4" ${S.canWrite ? '' : 'readonly'} title="${DAYCODES[k].label}${projId ? ' · ' + esc(byId('projects', projId)?.name || '') : ''} · timmar ${wlabel(ws[i])} (0–40)"></td>`).join('')}<td></td><td></td></tr>`;
+        }
+        return out;
+      };
+      const wset = new Set(ws);
+      const dayProjIds = []; for (const w of ws) for (const k of Object.keys(actMap(p.id, w))) { const pj = k.split('|')[1]; if (pj && !dayProjIds.includes(pj)) dayProjIds.push(pj); }
+      const ids = [...new Set(S.allocations.filter(a => a.personId === p.id).map(a => a.projectId).concat(dayProjIds, [...(S.extraClients[p.id] || [])]))];
+      const rendered = new Set();
+      for (const pid of ids) {
+        const pr = byId('projects', pid); if (!pr) continue; const f = factor(pr);
+        const as = S.allocations.filter(a => a.personId === p.id && a.projectId === pid);
+        const actW = ws.map(w => clientActHours(p.id, w, pid));
+        const vals = actW.map(v => v || 0);
+        const cr = codeRows(pid, 52);
+        const hasCodes = ws.some(w => ['1', '2', '3'].some(k => actHours(p.id, w, k, pid) > 0));
+        const inPlan = as.some(a => ws.some(w => hoursAt(a, w) > 0));
+        if (!vals.some(Boolean) && !hasCodes && !inPlan && !(S.extraClients[p.id] || new Set()).has(pid)) continue;
+        rendered.add(pid);
+        rows += `<tr><td class="c0" style="padding-left:34px;font-size:12.5px"><span class="dot" style="background:${esc(pr.color || '#888')}"></span>${esc(pr.name)}${pr.status !== 'signerat' ? ` <span class="faint">${num(pr.probability)} %</span>` : ''}</td>${vals.map((v, i) => `<td class="w ${ws[i] === nw ? 'now' : ''}"><span class="hm sub" style="${actW[i] != null ? 'color:var(--ink);font-weight:600' : ''}" title="Summa av tidkoderna">${v ? n1(v) : ''}</span></td>`).join('')}<td></td><td></td></tr>` + cr;
+      }
+      const noProj = codeRows('', 52);
+      if (S.canWrite) { const opts = sortedProjects().filter(x => !rendered.has(x.id)); if (opts.length) rows += `<tr class="crow"><td class="c0" style="padding-left:34px"><select class="ctl addcl" data-pid="${p.id}" style="font-size:12px;padding:2px 6px"><option value="">+ kund…</option>${opts.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></td>${ws.map(w => `<td class="w ${w === nw ? 'now' : ''}"></td>`).join('')}<td></td><td></td></tr>`; }
+      if (noProj) rows += `<tr><td class="c0" style="padding-left:34px;font-size:12.5px;color:var(--mute)">Utan kund</td>${ws.map((w, i) => { const t = clientActHours(p.id, w, ''); return `<td class="w ${w === nw ? 'now' : ''}"><span class="hm sub" style="color:var(--ink);font-weight:600" title="Summa av tidkoderna (Ledig räknas som frånvaro)">${t ? n1(t) : ''}</span></td>`; }).join('')}<td></td><td></td></tr>` + noProj;
+      const absW = ws.map(w => absenceHours(p, w));
+      if (absW.some(Boolean)) rows += `<tr><td class="c0" style="padding-left:34px;font-size:12.5px;color:var(--bad)">Frånvaro</td>${absW.map((v, i) => `<td class="w ${ws[i] === nw ? 'now' : ''}"><span class="hm sub" style="color:var(--bad)">${v ? n1(v) : ''}</span></td>`).join('')}<td></td><td></td></tr>`;
+      rows += `<tr><td class="c0" style="padding-left:34px;font-size:12.5px;color:var(--free)">Lucka (h)</td>${ws.map(w => { const f = freeH(p, w); return `<td class="w ${w === nw ? 'now' : ''}"><span class="hm sub" style="color:${f < 0 ? 'var(--bad)' : 'var(--free)'}">${Math.abs(f) > .05 ? n1(f) : ''}</span></td>`; }).join('')}<td></td><td></td></tr>`;
+    }
+  }
+  const sB = ws.reduce((s, w) => s + tB[w], 0), sA = ws.reduce((s, w) => s + tA[w], 0);
+  rows += `<tr class="tot"><td class="c0">Teamet</td>${ws.map(w => `<td class="w mono" style="font-size:12px">${tA[w] ? Math.round(tB[w] / tA[w] * 100) + '%' : '–'}</td>`).join('')}<td class="num">${sA ? Math.round(sB / sA * 100) : 0} %</td><td class="num mono" style="font-size:12px">${n1(sA - sB)} h</td></tr>`;
+  return `<div class="panel"><div class="scroller"><table class="g"><thead><tr><th class="c0" style="text-align:left">Person · bokade timmar (${modeLabel()})</th>${weekHead()}<th class="num">Beläggn.</th><th class="num">Ledigt</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="legend"><span><b style="background:#f3f4f6"></b>Obokad</span><span><b style="background:#e5edfd"></b>&lt;50 %</span><span><b style="background:#c9d8fb"></b>50–80 %</span><span><b style="background:#bfe8d3"></b>80–100 %</span><span><b style="background:#fbe2a5"></b>100–110 %</span><span><b style="background:#f6b5b5"></b>&gt;110 %</span><span><b style="background:repeating-linear-gradient(135deg,#ddd,#ddd 3px,#f8f8f8 3px,#f8f8f8 6px)"></b>Frånvaro</span><span>Klicka på en cell för detaljer. Öppna en person med ▸ och skriv timmar (0–40) i tidkodsraderna.</span></div>`;
+}
+
+// ----- Gantt -----
+function viewGantt() {
+  if (!S.projects.length) return emptyState();
+  const ws = weeks(); const nw = nowW(); const W = 54; const TL = ws.length * W;
+  const cols = ws.map((w, i) => `<div class="gcol ${w === nw ? 'now' : ''}" style="left:${i * W}px;width:${W}px"></div>`).join('');
+  let html = `<div class="ghead"><div class="glab">Affär / person</div><div class="gtl" style="width:${TL}px;display:flex">${ws.map(w => `<div class="wh ${w === nw ? 'now' : ''}"><span class="n">${wlabel(w)}</span><span class="d">${dshort(w)}</span></div>`).join('')}</div></div>`;
+  const place = (s, e) => { const l = wdiff(S.start, s), r = wdiff(S.start, e) + 1; const cl = Math.max(0, l), cr = Math.min(ws.length, r); if (cr <= cl) return null; return { left: cl * W, width: (cr - cl) * W - 2, l, r }; };
+  for (const p of sortedProjects()) {
+    const allocs = S.allocations.filter(a => a.projectId === p.id && (!S.role || byId('people', a.personId)?.role === S.role));
+    const spans = allocs.map(allocSpan).filter(Boolean);
+    const coll = S.collapsed.has(p.id);
+    let bar = '';
+    if (spans.length) {
+      const s = spans.map(x => x[0]).sort()[0], e = spans.map(x => x[1]).sort().pop(); const pl = place(s, e);
+      const tot = allocs.reduce((t, a) => t + Object.values(a.hours || {}).reduce((u, v) => u + num(v), 0), 0);
+      if (pl) bar = `<div class="bar ${p.status}" style="left:${pl.left + 1}px;width:${pl.width}px;background-color:${esc(p.color || '#888')};opacity:${p.status === 'signerat' ? 1 : .55 + .45 * num(p.probability) / 100}" data-a="edit-project" data-id="${p.id}" title="${esc(p.name)} · ${n1(tot)} h">${esc(p.name)} · ${n1(tot)} h</div>`;
+    }
+    html += `<div class="grow"><div class="glab"><span class="tg" data-a="toggle-proj" data-id="${p.id}">${coll ? '▸' : '▾'}</span><span class="dot" style="background:${esc(p.color || '#888')}"></span><span class="lnk" data-a="edit-project" data-id="${p.id}">${esc(p.name)}</span><span class="pill ${p.status}">${p.status === 'signerat' ? 'Sign.' : num(p.probability) + ' %'}</span></div><div class="gtl" style="width:${TL}px">${cols}${bar}</div></div>`;
+    if (coll) continue;
+    for (const a of allocs) {
+      const per = byId('people', a.personId); const sp = allocSpan(a);
+      let b = '';
+      if (sp) { const pl = place(sp[0], sp[1]); if (pl) {
+        const segs = ws.map((w, i) => { const h = hoursAt(a, w); if (!h || i * W < pl.left || i * W >= pl.left + pl.width) return ''; return `<span class="seg" style="left:${i * W - pl.left}px;width:${W}px">${n1(h)}</span>`; }).join('');
+        b = `<div class="bar ${p.status}" data-drag="${a.id}" style="left:${pl.left + 1}px;width:${pl.width}px;background-color:${esc(p.color || '#888')}">${segs}${S.canWrite ? '<span class="lh"></span><span class="rh"></span>' : ''}</div>`; } }
+      html += `<div class="grow sub"><div class="glab"><span class="lnk" data-a="edit-alloc" data-id="${a.id}">${esc(per ? per.name : '(borttagen)')}</span>&nbsp;<span class="faint" style="font-size:12px">${num(a.rate) ? nf.format(num(a.rate)) + ' kr/h' : ''}</span></div><div class="gtl" style="width:${TL}px">${cols}${b}</div></div>`;
+    }
+    if (S.canWrite) html += `<div class="grow sub"><div class="glab"><button class="btn ghost sm" data-a="new-alloc" data-pid="${p.id}">+ person</button></div><div class="gtl" style="width:${TL}px">${cols}</div></div>`;
+  }
+  return `<div class="panel"><div class="scroller"><div class="gantt">${html}</div></div></div><div class="legend"><span>Dra en personrad för att flytta hela perioden, dra i kanterna för att förlänga eller korta. Klicka på en stapel för att öppna affären.</span><span><b style="background:repeating-linear-gradient(135deg,#999,#999 3px,#bbb 3px,#bbb 6px)"></b>Randig = ej signerad</span></div>`;
+}
+
+// ----- Luckor & aktiviteter -----
+function fitsFor(act) {
+  const hpw = num(act.hoursPerWeek), n = Math.max(1, Math.round(num(act.weeks) || 1)); const out = [];
+  if (!hpw) return out;
+  const ws = weeks();
+  for (const p of visiblePeople()) {
+    if (act.role && p.role && act.role !== p.role) continue;
+    for (let i = 0; i + n <= ws.length; i++) {
+      let ok = true; for (let j = 0; j < n; j++) if (freeH(p, ws[i + j]) + 1e-9 < hpw) { ok = false; break; }
+      if (ok) out.push({ p, w: ws[i] });
+    }
+  }
+  return out;
+}
+function viewLuckor() {
+  const people = visiblePeople();
+  if (!people.length) return emptyState();
+  const ws = weeks(); const nw = nowW();
+  let rows = '', totF = 0, totV = 0;
+  for (const p of people) {
+    let sF = 0;
+    const cells = ws.map(w => { const f = freeH(p, w); const av = avail(p, w); if (f > 0) sF += f; const cls = f > 0.05 ? ('y' + (f >= 16 ? ' big' : '')) : (f < -0.05 ? 'neg' : ''); return `<td class="w ${w === nw ? 'now' : ''}"><span class="fr ${cls}" ${f > .05 ? `data-a="gap" data-pid="${p.id}" data-w="${w}"` : ''} title="${av <= 0 ? 'Frånvaro' : n1(f) + ' h ledigt'}">${av <= 0 ? '–' : Math.abs(f) > .05 ? n1(f) : '0'}</span></td>`; }).join('');
+    const val = sF * num(p.rate); totF += sF; totV += val;
+    rows += `<tr><td class="c0"><span class="lnk" data-a="edit-person" data-id="${p.id}">${esc(p.name)}</span> <span class="faint" style="font-size:12px">${esc(p.role || '')}</span></td><td class="num mono faint" style="font-size:12px">${num(p.rate) ? nf.format(num(p.rate)) : '–'}</td>${cells}<td class="num"><b>${n1(sF)}</b></td><td class="num">${val ? kr(val) : '–'}</td></tr>`;
+  }
+  rows += `<tr class="tot"><td class="c0">Teamet</td><td></td>${ws.map(w => { const s = people.reduce((t, p) => t + Math.max(0, freeH(p, w)), 0); return `<td class="w mono" style="font-size:12px">${s ? n1(s) : ''}</td>`; }).join('')}<td class="num">${n1(totF)}</td><td class="num">${kr(totV)}</td></tr>`;
+  const acts = S.activities.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sv'));
+  const actHtml = acts.length ? acts.map(a => {
+    const fits = fitsFor(a); const hpw = num(a.hoursPerWeek), n = Math.max(1, Math.round(num(a.weeks) || 1)); const tot = hpw * n;
+    const byP = {}; fits.forEach(f => { (byP[f.p.id] = byP[f.p.id] || []).push(f); });
+    const chips = Object.values(byP).map(list => list.slice(0, 2).map(f => `<span class="chip" data-a="book" data-act="${a.id}" data-pid="${f.p.id}" data-w="${f.w}" title="Boka in ${esc(a.name)} för ${esc(f.p.name)} från ${wlabel(f.w)}">${esc(f.p.name)} ${wlabel(f.w)}</span>`).join('') + (list.length > 2 ? `<span class="faint" style="font-size:11.5px;align-self:center">+${list.length - 2}</span>` : '')).join('');
+    return `<div class="act"><h4><span class="lnk" data-a="edit-activity" data-id="${a.id}">${esc(a.name)}</span>${a.demo ? '<span class="pill akt">Exempel</span>' : ''}</h4>
+      <div class="meta">${n1(hpw)} h/v × ${n} v = ${n1(tot)} h${num(a.price) ? ` · fast pris ${kr(num(a.price))}` : num(a.rate) ? ` · ${nf.format(num(a.rate))} kr/h ≈ ${kr(tot * num(a.rate))}` : ' · personens timpris'}${a.role ? ' · ' + esc(a.role) : ''}</div>
+      ${a.description ? `<div class="meta" style="color:var(--ink)">${esc(a.description)}</div>` : ''}
+      <div class="meta" style="margin-top:4px">${fits.length ? 'Ryms i luckorna – klicka för att boka in:' : 'Ryms inte i någon lucka i perioden.'}</div>
+      <div class="fits">${chips}</div></div>`;
+  }).join('') : `<div class="empty" style="grid-column:1/-1">Inga aktiviteter än. Lägg upp paketerade erbjudanden, t.ex. en workshop, en förstudie eller en timbank, så visas var de ryms.${S.canWrite ? '<br><br><button class="btn pri" data-a="new-activity">+ Aktivitet</button>' : ''}</div>`;
+  return `<div class="cards">
+    <div class="card"><div class="k">Ledig kapacitet · ${S.len} v</div><div class="v">${nf.format(Math.round(totF))} h</div><div class="s">Efter bokat (${modeLabel()}) och frånvaro</div></div>
+    <div class="card"><div class="k">Värde till listpris</div><div class="v">${msek(totV)}</div><div class="s">Lediga timmar × personens timpris</div></div>
+    <div class="card"><div class="k">Motsvarar</div><div class="v">${n1(totF / 40)} veckor</div><div class="s">Heltidsveckor att sälja</div></div>
+  </div>
+  <div class="panel"><div class="scroller" style="max-height:none"><table class="g"><thead><tr><th class="c0" style="text-align:left">Person · lediga timmar</th><th class="num">kr/h</th>${weekHead()}<th class="num">Ledigt</th><th class="num">Värde</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="legend"><span><b style="background:var(--free-soft)"></b>Lucka</span><span><b style="background:#bfe8d3"></b>16 h eller mer</span><span><b style="color:var(--bad);font-size:10px;text-align:center;line-height:12px">-8</b>Överbokad</span><span>Klicka på en lucka för att se vilka aktiviteter som ryms.</span></div>
+  <h2 class="sec" style="display:flex;align-items:center;gap:10px">Säljbara aktiviteter${S.canWrite && S.activities.some(a => a.demo) ? '<button class="btn sm ghost" data-a="clear-demo">Ta bort exempelaktiviteter</button>' : ''}</h2><p class="sub">Paketerade erbjudanden som kan fylla luckorna. Bokade aktiviteter läggs in som affärer med sannolikhet tills de är signerade.</p>
+  <div class="acts">${actHtml}</div>`;
+}
+
+// ----- Register -----
+function viewRegister() {
+  const people = sortPeople(S.people);
+  const pr = sortedProjects();
+  const ab = S.absences.slice().sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const ac = S.activities.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'sv'));
+  return `<div class="reg">
+  <div class="panel"><h3>Personer <span class="sp"></span>${S.canWrite ? '<button class="btn sm" data-a="new-person">+ Person</button>' : ''}</h3><table class="t"><tr><th>Namn</th><th>Roll</th><th class="n">Kapacitet h/v</th><th class="n">kr/h</th></tr>${people.map(p => `<tr class="r" data-a="edit-person" data-id="${p.id}"><td>${esc(p.name)}${p.active === false ? ' <span class="faint">(inaktiv)</span>' : ''}</td><td>${esc(p.role || '–')}</td><td class="n">${n1(num(p.capacity) || 40)}</td><td class="n">${num(p.rate) ? nf.format(num(p.rate)) : '–'}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">Inga personer</td></tr>'}</table></div>
+  <div class="panel"><h3>Affärer <span class="sp"></span>${S.canWrite ? '<button class="btn sm" data-a="new-project">+ Affär</button>' : ''}</h3><table class="t"><tr><th>Affär</th><th>Status</th><th class="n">Sannolikhet</th><th class="n">Antal</th></tr>${pr.map(p => `<tr class="r" data-a="edit-project" data-id="${p.id}"><td><span class="dot" style="background:${esc(p.color || '#888')}"></span>${esc(p.name)}${p.note ? ` <span class="faint">${esc(p.note)}</span>` : ''}</td><td><span class="pill ${p.status}" style="margin:0">${p.status === 'signerat' ? 'Signerat' : 'Pipeline'}</span>${p.billable === false ? ' <span class="faint">intern</span>' : ''}</td><td class="n">${p.status === 'signerat' ? '100 %' : num(p.probability) + ' %'}</td><td class="n">${S.allocations.filter(a => a.projectId === p.id).length}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">Inga affärer</td></tr>'}</table></div>
+  <div class="panel"><h3>Frånvaro <span class="sp"></span>${S.canWrite ? '<button class="btn sm" data-a="new-absence">+ Frånvaro</button>' : ''}</h3><table class="t"><tr><th>Person</th><th>Typ</th><th>Period</th><th class="n">h/v</th></tr>${ab.map(a => `<tr class="r" data-a="edit-absence" data-id="${a.id}"><td>${esc(byId('people', a.personId)?.name || '–')}</td><td>${esc(a.type || '')}</td><td class="mono" style="font-size:12px">${wlabel(a.start)}–${wlabel(a.end)} ${isoWeek(a.end).y}</td><td class="n">${a.hours === '' || a.hours == null ? 'heltid' : n1(num(a.hours))}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">Ingen frånvaro registrerad</td></tr>'}</table></div>
+  <div class="panel"><h3>Aktivitetskatalog <span class="sp"></span>${S.canWrite ? '<button class="btn sm" data-a="new-activity">+ Aktivitet</button>' : ''}</h3><table class="t"><tr><th>Aktivitet</th><th class="n">h/v × v</th><th class="n">Pris</th></tr>${ac.map(a => `<tr class="r" data-a="edit-activity" data-id="${a.id}"><td>${esc(a.name)}${a.demo ? ' <span class="pill akt">Exempel</span>' : ''}</td><td class="n">${n1(num(a.hoursPerWeek))} × ${Math.max(1, Math.round(num(a.weeks) || 1))}</td><td class="n">${num(a.price) ? kr(num(a.price)) : num(a.rate) ? nf.format(num(a.rate)) + ' kr/h' : 'personens'}</td></tr>`).join('') || '<tr><td colspan="3" class="faint">Inga aktiviteter</td></tr>'}</table></div>
+  </div>`;
+}
+
+// ---------- modal forms ----------
+function closeLayer() { $('#layer').innerHTML = ''; }
+function confirmBox(msg, okLabel = 'Ta bort') {
+  return new Promise(res => {
+    $('#layer').innerHTML = `<div class="ov"><div class="mod"><h3>Är du säker?</h3><div class="bd"><div>${esc(msg)}</div></div><div class="ft"><span class="sp"></span><button class="btn" id="cNo">Avbryt</button><button class="btn pri" id="cYes" style="background:var(--bad);border-color:var(--bad)">${esc(okLabel)}</button></div></div></div>`;
+    $('#cNo').onclick = () => { closeLayer(); res(false); };
+    $('#cYes').onclick = () => { closeLayer(); res(true); };
+  });
+}
+function form({ title, fields, values = {}, onSave, onDelete, saveLabel = 'Spara' }) {
+  const fld = f => {
+    const v = values[f.k] ?? f.def ?? '';
+    if (f.type === 'row') return `<div class="f row2">${f.items.map(fld).join('')}</div>`;
+    if (f.type === 'checkbox') return `<div class="f chk"><label><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}> ${esc(f.label)}</label>${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ''}</div>`;
+    let inp;
+    if (f.type === 'select') inp = `<select name="${f.k}">${f.options.map(([ov, ol]) => `<option value="${esc(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select>`;
+    else if (f.type === 'textarea') inp = `<textarea name="${f.k}" rows="2" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea>`;
+    else if (f.type === 'color') inp = `<input type="color" name="${f.k}" value="${esc(v || PALETTE[0])}" style="width:56px;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff">`;
+    else inp = `<input type="${f.type === 'week' ? 'date' : f.type || 'text'}" name="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph || '')}" ${f.step ? `step="${f.step}"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.req ? 'required' : ''} ${f.list ? `list="dl-${f.k}"` : ''}>${f.list ? `<datalist id="dl-${f.k}">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`;
+    const hint = f.type === 'week' ? `<div class="hint" data-wh="${f.k}">${v ? wlabel(v) + ' ' + isoWeek(v).y : 'Välj valfri dag i veckan'}</div>` : (f.hint ? `<div class="hint">${esc(f.hint)}</div>` : '');
+    return `<div class="f"><label>${esc(f.label)}</label>${inp}${hint}</div>`;
+  };
+  $('#layer').innerHTML = `<div class="ov" id="ov"><form class="mod" id="mf" novalidate><h3>${esc(title)}</h3><div class="bd">${fields.map(fld).join('')}</div><div class="ft">${onDelete ? '<button type="button" class="btn danger" id="mDel">Ta bort</button>' : ''}<span class="sp"></span><button type="button" class="btn" id="mCancel">Avbryt</button>${S.canWrite ? `<button class="btn pri" type="submit">${esc(saveLabel)}</button>` : ''}</div></form></div>`;
+  const mf = $('#mf');
+  mf.querySelectorAll('input[type=date]').forEach(i => i.addEventListener('input', () => { const h = mf.querySelector(`[data-wh="${i.name}"]`); if (h && i.value) h.textContent = wlabel(i.value) + ' ' + isoWeek(i.value).y; }));
+  $('#mCancel').onclick = closeLayer;
+  $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') closeLayer(); });
+  if (onDelete) $('#mDel').onclick = async () => { const ok = await onDelete(); if (ok !== false) closeLayer(); };
+  mf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = {}; const all = []; const walk = fs => fs.forEach(f => f.type === 'row' ? walk(f.items) : all.push(f)); walk(fields);
+    for (const f of all) { const el = mf.elements[f.k]; if (!el) continue; fd[f.k] = f.type === 'checkbox' ? el.checked : el.value.trim(); if (f.req && !fd[f.k]) { el.focus(); el.style.borderColor = 'var(--bad)'; return; } }
+    const r = await onSave(fd); if (r !== false) closeLayer();
+  });
+  setTimeout(() => { const first = mf.querySelector('input:not([type=checkbox]):not([type=color]),select'); first && first.focus(); }, 30);
+}
+const personOpts = () => sortPeople(S.people.filter(p => p.active !== false)).map(p => [p.id, p.name + (p.role ? ' – ' + p.role : '')]);
+const projOpts = () => sortedProjects().map(p => [p.id, p.name + (p.status === 'signerat' ? '' : ' (' + num(p.probability) + ' %)')]);
+const roleList = () => [...new Set(S.people.map(p => p.role).filter(Boolean))];
+const nextColor = () => PALETTE[S.projects.length % PALETTE.length];
+
+function editPerson(p) {
+  form({ title: p ? 'Redigera person' : 'Ny person', values: p || { capacity: 40, active: true },
+    fields: [{ k: 'name', label: 'Namn', req: true }, { k: 'role', label: 'Roll', ph: 't.ex. AI-utvecklare, Senior, Junior', list: roleList() },
+      { type: 'row', items: [{ k: 'capacity', label: 'Kapacitet (h/vecka)', type: 'number', step: '0.5', min: 0, def: 40 }, { k: 'rate', label: 'Standard timpris (kr)', type: 'number', step: '50', min: 0 }] },
+      { k: 'active', label: 'Aktiv (visas i planeringen)', type: 'checkbox', def: true }],
+    onSave: async v => { await put('people', p?.id, { ...(p || {}), name: v.name, role: v.role, capacity: num(v.capacity) || 40, rate: num(v.rate), active: v.active }); },
+    onDelete: p ? async () => { const n = S.allocations.filter(a => a.personId === p.id).length; if (!(await confirmBox(`${p.name} tas bort${n ? ` tillsammans med ${n} bemanningsrader` : ''} och all registrerad frånvaro.`))) return false; for (const a of S.allocations.filter(a => a.personId === p.id)) await del('allocations', a.id); for (const a of S.absences.filter(a => a.personId === p.id)) await del('absences', a.id); await del('people', p.id); } : null });
+}
+function editProject(p) {
+  form({ title: p ? 'Redigera affär' : 'Ny affär', values: p ? { ...p, probability: p.probability ?? 50 } : { probability: 50, billable: true, color: nextColor() },
+    fields: [{ k: 'name', label: 'Affär / kund', req: true }, { k: 'probability', label: 'Sannolikhet %', type: 'number', min: 0, max: 100, step: 5, hint: '100 % = signerad affär' },
+      { type: 'row', items: [{ k: 'note', label: 'Notering', ph: 't.ex. start december' }, { k: 'color', label: 'Färg', type: 'color' }] },
+      { k: 'billable', label: 'Debiterbar (av = intern tid, räknas i beläggning men inte i intäkt)', type: 'checkbox', def: true }],
+    onSave: async v => { await put('projects', p?.id, { ...(p || {}), name: v.name, status: num(v.probability) >= 100 ? 'signerat' : 'malbild', probability: Math.max(0, Math.min(100, num(v.probability))), note: v.note, color: v.color, billable: v.billable }); },
+    onDelete: p ? async () => { const n = S.allocations.filter(a => a.projectId === p.id).length; if (!(await confirmBox(`${p.name} och ${n} bemanningsrader tas bort.`))) return false; for (const a of S.allocations.filter(a => a.projectId === p.id)) await del('allocations', a.id); await del('projects', p.id); } : null });
+}
+function editAlloc(a, preset = {}) {
+  const per0 = byId('people', a?.personId || preset.personId);
+  const sp = a ? allocSpan(a) : null;
+  const vals = a ? { projectId: a.projectId, personId: a.personId, rate: a.rate ?? '' } : { projectId: preset.projectId || '', personId: preset.personId || '', rate: '', from: preset.week || S.start, to: preset.week ? addW(preset.week, 3) : addW(S.start, 3), hpw: '' };
+  const fields = [{ k: 'projectId', label: 'Affär', type: 'select', options: projOpts() }, { k: 'personId', label: 'Person', type: 'select', options: personOpts() }, { k: 'rate', label: 'Timpris för den här raden (kr)', type: 'number', step: 50, min: 0, hint: 'Lämna tomt för personens standardpris. 0 = ingår / ej debiterbart.' }];
+  if (!a) fields.push({ type: 'row', items: [{ k: 'from', label: 'Från vecka', type: 'week' }, { k: 'to', label: 'Till och med vecka', type: 'week' }] }, { k: 'hpw', label: 'Timmar per vecka', type: 'number', step: 0.5, min: 0, hint: 'Fyller veckorna. Du kan justera vecka för vecka i Planering.' });
+  else fields.push({ type: 'row', items: [{ k: 'shift', label: 'Flytta perioden (veckor, +/−)', type: 'number', step: 1, def: 0 }, { k: 'setall', label: 'Sätt alla veckor till (h)', type: 'number', step: 0.5, min: 0, ph: sp ? '' : '' }] });
+  form({ title: a ? 'Bemanningsrad' : 'Bemanna affär', values: vals, fields,
+    onSave: async v => {
+      if (!v.projectId || !v.personId) { toast('Välj affär och person.'); return false; }
+      const per = byId('people', v.personId);
+      const rate = v.rate === '' ? num(per?.rate) : num(v.rate);
+      if (!a) {
+        const from = monday(v.from || S.start), to = monday(v.to || v.from || S.start); const h = num(v.hpw); const hours = {};
+        if (h) for (let w = from; w <= to; w = addW(w, 1)) hours[w] = h;
+        await put('allocations', null, { projectId: v.projectId, personId: v.personId, rate, hours });
+      } else {
+        let hours = { ...(a.hours || {}) };
+        const sh = Math.round(num(v.shift)); if (sh) { const nh = {}; for (const [k, x] of Object.entries(hours)) nh[addW(k, sh)] = x; hours = nh; }
+        if (v.setall !== '') { const val = num(v.setall); for (const k of Object.keys(hours)) if (num(hours[k]) > 0) hours[k] = val; }
+        await put('allocations', a.id, { ...a, projectId: v.projectId, personId: v.personId, rate, hours });
+      }
+    },
+    onDelete: a ? async () => { if (!(await confirmBox(`Raden för ${per0?.name || 'personen'} tas bort från affären.`))) return false; await del('allocations', a.id); } : null });
+}
+function editAbsence(a, preset = {}) {
+  form({ title: a ? 'Redigera frånvaro' : 'Ny frånvaro', values: a ? { ...a, hours: a.hours ?? '' } : { personId: preset.personId || '', type: 'Semester', start: preset.week || nowW(), end: preset.week || nowW(), hours: '' },
+    fields: [{ k: 'personId', label: 'Person', type: 'select', options: personOpts() }, { k: 'type', label: 'Typ', type: 'select', options: ABS_TYPES.map(t => [t, t]) },
+      { type: 'row', items: [{ k: 'start', label: 'Från vecka', type: 'week' }, { k: 'end', label: 'Till och med vecka', type: 'week' }] },
+      { k: 'hours', label: 'Timmar per vecka', type: 'number', step: 0.5, min: 0, hint: 'Lämna tomt för hel vecka (hela kapaciteten).' }],
+    onSave: async v => { if (!v.personId) { toast('Välj person.'); return false; } const s = monday(v.start || nowW()), e = monday(v.end || v.start || nowW()); await put('absences', a?.id, { ...(a || {}), personId: v.personId, type: v.type, start: s <= e ? s : e, end: s <= e ? e : s, hours: v.hours === '' ? '' : num(v.hours) }); },
+    onDelete: a ? async () => { await del('absences', a.id); } : null });
+}
+function editActivity(a) {
+  form({ title: a ? 'Redigera aktivitet' : 'Ny säljbar aktivitet', values: a || { hoursPerWeek: 8, weeks: 1 },
+    fields: [{ k: 'name', label: 'Namn', req: true, ph: 't.ex. AI-workshop för ledningsgrupp' }, { k: 'description', label: 'Beskrivning', type: 'textarea' },
+      { type: 'row', items: [{ k: 'hoursPerWeek', label: 'Timmar per vecka', type: 'number', step: 0.5, min: 0 }, { k: 'weeks', label: 'Antal veckor', type: 'number', step: 1, min: 1 }] },
+      { type: 'row', items: [{ k: 'rate', label: 'Timpris (kr)', type: 'number', step: 50, min: 0, hint: 'Tomt = personens pris' }, { k: 'price', label: 'eller fast pris (kr)', type: 'number', step: 1000, min: 0 }] },
+      { k: 'role', label: 'Passar roll (valfritt)', list: roleList(), hint: 'Begränsar vilka personer aktiviteten föreslås för.' }],
+    onSave: async v => { await put('activities', a?.id, { ...(a || {}), name: v.name, description: v.description, hoursPerWeek: num(v.hoursPerWeek), weeks: Math.max(1, Math.round(num(v.weeks) || 1)), rate: v.rate === '' ? '' : num(v.rate), price: v.price === '' ? '' : num(v.price), role: v.role }); },
+    onDelete: a ? async () => { await del('activities', a.id); } : null });
+}
+function bookActivity(act, personId, week) {
+  const per = byId('people', personId); const hpw = num(act.hoursPerWeek), n = Math.max(1, Math.round(num(act.weeks) || 1));
+  const defRate = num(act.price) ? Math.round(num(act.price) / (hpw * n)) : (act.rate === '' || act.rate == null ? num(per?.rate) : num(act.rate));
+  form({ title: 'Boka in aktivitet', saveLabel: 'Boka in', values: { customer: '', personId, start: week, hpw, n, rate: defRate, probability: 50 },
+    fields: [{ k: 'customer', label: `Kund för "${act.name}"`, req: true, ph: 'Kundnamn' }, { k: 'personId', label: 'Person', type: 'select', options: personOpts() },
+      { type: 'row', items: [{ k: 'start', label: 'Startvecka', type: 'week' }, { k: 'n', label: 'Antal veckor', type: 'number', step: 1, min: 1 }] },
+      { type: 'row', items: [{ k: 'hpw', label: 'Timmar per vecka', type: 'number', step: 0.5, min: 0 }, { k: 'rate', label: 'Timpris (kr)', type: 'number', step: 50, min: 0 }] },
+      { k: 'probability', label: 'Sannolikhet %', type: 'number', min: 0, max: 100, step: 5, hint: '100 % = signerad affär' }],
+    onSave: async v => {
+      const pid = await put('projects', null, { name: `${v.customer} – ${act.name}`, status: num(v.probability) >= 100 ? 'signerat' : 'malbild', probability: num(v.probability), billable: true, color: nextColor(), activity: act.id, note: '' });
+      if (!pid) return false;
+      const hours = {}; const s = monday(v.start || week); for (let i = 0; i < Math.max(1, Math.round(num(v.n) || 1)); i++) hours[addW(s, i)] = num(v.hpw);
+      await put('allocations', null, { projectId: pid, personId: v.personId, rate: num(v.rate), hours });
+      toast('Inbokad' + (num(v.probability) >= 100 ? ' som signerad affär.' : ' med ' + num(v.probability) + ' % sannolikhet.'));
+    } });
+}
+
+// ---------- Excel import ----------
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => rej(new Error('Kunde inte ladda Excel-läsaren.')); document.head.appendChild(s); });
+}
+const normName = s => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9åäöéü]/g, '');
+function findByName(col, name) {
+  const n = normName(name); if (!n) return null;
+  let hit = S[col].find(x => normName(x.name) === n); if (hit) return hit;
+  if (n.length >= 4) hit = S[col].find(x => { const m = normName(x.name); return m.length >= 4 && (m.startsWith(n) || n.startsWith(m)); });
+  return hit || null;
+}
+function weekMonday(w) { // nearest ISO week w to today
+  const t = parse(nowW()); const y0 = new Date(t).getUTCFullYear(); let best = null;
+  for (const y of [y0 - 1, y0, y0 + 1]) { const j4 = Date.UTC(y, 0, 4); const m = j4 - ((new Date(j4).getUTCDay() + 6) % 7) * DAY + (w - 1) * 7 * DAY; const s = fmt(m); if (isoWeek(s).w !== w) continue; if (!best || Math.abs(m - t) < Math.abs(parse(best) - t)) best = s; }
+  return best;
+}
+function parseProb(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Math.max(0, Math.min(100, v <= 1 ? v * 100 : v));
+  const t = String(v).trim(); if (!t) return null; const x = num(t.replace('%', ''));
+  if (!isFinite(x)) return null; return Math.max(0, Math.min(100, /%/.test(t) || x > 1 ? x : x * 100));
+}
+function parseSheet(name, rows) {
+  if (/^(tidkoder|dagar|personer|frånvaro)$/i.test(String(name).trim())) return null;
+  const wkRe = /^v(?:ecka)?\s*\.?\s*(\d{1,2})$/i;
+  let hr = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) { const r = rows[i] || []; if (r.some(c => /anställd|person|konsult|resurs/i.test(String(c ?? ''))) && r.some(c => wkRe.test(String(c ?? '').trim()))) { hr = i; break; } }
+  if (hr < 0) return null;
+  const H = rows[hr].map(c => String(c ?? '').trim());
+  const personCol = H.findIndex(h => /anställd|person|konsult|resurs/i.test(h));
+  const rateCol = H.findIndex(h => /timpris|pris|rate/i.test(h));
+  let nameCol = H.findIndex(h => /kund|affär|affar|projekt|uppdrag/i.test(h)); if (nameCol < 0) nameCol = 0;
+  const wcols = []; H.forEach((h, i) => { const m = h.match(wkRe); if (m) { const w = weekMonday(+m[1]); if (w) wcols.push({ i, w }); } });
+  const firstW = wcols.length ? wcols[0].i : H.length;
+  const taken = new Set([personCol, rateCol, nameCol]);
+  let probCol = H.findIndex((h, i) => !taken.has(i) && i < firstW && /sannolik|chans|prob|procent|%|säker|odds/i.test(h));
+  if (probCol < 0) { // header unclear: a column before the weeks whose values all look like percentages
+    for (let i = 0; i < firstW; i++) { if (taken.has(i)) continue; const vals = rows.slice(hr + 1).map(r => (r || [])[i]).filter(v => v != null && v !== ''); if (vals.length && vals.every(v => parseProb(v) != null && (typeof v !== 'number' || v <= 1 || v <= 100)) && vals.some(v => (typeof v === 'number' && v > 0 && v <= 1) || /%/.test(String(v)))) { probCol = i; break; } }
+  }
+  const groups = new Map(); let cur = null;
+  for (let r = hr + 1; r < rows.length; r++) {
+    const row = rows[r] || []; const raw = String(row[nameCol] ?? '').trim(); const person = String(row[personCol] ?? '').trim();
+    if (/^tot/i.test(raw)) continue;
+    if (raw) { const m = raw.match(/^(.*?)\s*\((.*?)\)\s*$/); cur = { name: (m ? m[1] : raw).trim(), note: m ? m[2].trim() : '' }; }
+    if (!cur) continue;
+    const key = normName(cur.name); if (!key) continue;
+    if (!groups.has(key)) groups.set(key, { name: cur.name, note: cur.note, prob: null, rows: [] });
+    const g = groups.get(key);
+    if (probCol >= 0 && g.prob == null) g.prob = parseProb(row[probCol]);
+    if (!person) continue;
+    const hours = {}; let tot = 0; for (const { i, w } of wcols) { const v = num(row[i]); if (v > 0) { hours[w] = v; tot += v; } }
+    g.rows.push({ person, rate: rateCol >= 0 ? num(row[rateCol]) : null, hours, tot });
+  }
+  const hasProb = probCol >= 0;
+  return { name, hasProb, probHeader: hasProb ? (H[probCol] || 'kolumn ' + String.fromCharCode(65 + probCol)) : '', status: hasProb ? 'auto' : /sign/i.test(name) ? 'signerat' : 'malbild', weeks: wcols.map(x => x.w), groups: [...groups.values()] };
+}
+function groupStatus(sh, g) { if (sh.use !== 'auto') return sh.use; return g.prob != null && g.prob >= 100 ? 'signerat' : 'malbild'; }
+function planImport(sheets, opt) {
+  const plan = { newPeople: new Map(), projects: [], skipped: [] };
+  const signedNames = new Set();
+  for (const sh of sheets) if (sh.use !== 'skip' && sh.use !== 'auto') for (const g of sh.groups) if (groupStatus(sh, g) === 'signerat' && g.rows.some(r => r.tot > 0)) signedNames.add(normName(g.name));
+  if (!opt.replace) S.projects.filter(p => p.status === 'signerat').forEach(p => signedNames.add(normName(p.name)));
+  const multi = sheets.filter(s => s.use !== 'skip').length > 1;
+  const pendingProj = new Map();
+  for (const sh of sheets) {
+    if (sh.use === 'skip') continue;
+    for (const g of sh.groups) {
+      const hasH = g.rows.some(r => r.tot > 0); const gs = groupStatus(sh, g); const n0 = normName(g.name);
+      if (sh.use === 'malbild' && multi && opt.skipSigned && [...signedNames].some(n => n === n0 || (n.length >= 4 && n0.length >= 4 && (n.startsWith(n0) || n0.startsWith(n))))) { plan.skipped.push(`${g.name} (${sh.name}): redan signerad`); continue; }
+      if (gs === 'signerat' && !hasH) { if (g.rows.length || sh.use === 'auto') plan.skipped.push(`${g.name} (${sh.name}): inga timmar`); continue; }
+      let item = pendingProj.get(n0);
+      if (!item) {
+        const ex = opt.replace ? null : findByName('projects', g.name);
+        item = { name: ex ? ex.name : g.name, note: g.note, existing: ex, status: gs, prob: sh.use === 'auto' ? g.prob : null, allocs: [] };
+        pendingProj.set(n0, item); plan.projects.push(item);
+      } else if (gs === 'signerat') item.status = 'signerat';
+      for (const r of g.rows) {
+        if (!r.tot) continue;
+        let per = findByName('people', r.person); let perKey = per ? per.id : 'new:' + normName(r.person);
+        if (!per && !plan.newPeople.has(perKey)) plan.newPeople.set(perKey, { name: r.person, rate: r.rate || 0 });
+        const prev = item.allocs.find(a => a.perKey === perKey);
+        if (prev) { Object.assign(prev.hours, r.hours); prev.tot += r.tot; if (r.rate != null) prev.rate = r.rate; continue; }
+        const exA = item.existing && per ? S.allocations.find(a => a.projectId === item.existing.id && a.personId === per.id) : null;
+        item.allocs.push({ perKey, personName: per ? per.name : r.person, rate: r.rate, hours: { ...r.hours }, tot: r.tot, existing: exA, weeks: sh.weeks });
+      }
+    }
+  }
+  for (const it of plan.projects) {
+    it.newProb = it.status === 'signerat' ? 100 : (it.prob != null ? it.prob : (it.existing ? (it.existing.status === 'malbild' ? num(it.existing.probability) : 50) : 50));
+    it.change = it.existing && (it.existing.status !== it.status || num(it.existing.probability) !== it.newProb);
+  }
+  return plan;
+}
+function openImport() {
+  if (!S.canWrite) { toast('Du har läsbehörighet.'); return; }
+  $('#layer').innerHTML = `<div class="ov" id="ov"><div class="mod" style="width:min(640px,100%)"><h3>Importera från Excel</h3><div class="bd" id="impBody">
+    <label id="drop" style="display:block;border:2px dashed #d7d7d0;border-radius:12px;padding:28px;text-align:center;cursor:pointer;color:var(--mute)">
+      <input type="file" id="impFile" accept=".xlsx,.xlsm,.xls,.csv" style="display:none">
+      <div style="font-weight:600;color:var(--ink);margin-bottom:4px">Välj eller dra in en Excel-fil</div>
+      Samma upplägg som Labbet: kund/affär, sannolikhet %, Anställd, Timpris och veckor (v45, v46 …).<br>100 % blir signerat, lägre läggs in med den sannolikheten.
+    </label></div><div class="ft"><span class="sp"></span><button class="btn" id="impCancel">Avbryt</button></div></div></div>`;
+  $('#impCancel').onclick = closeLayer;
+  $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') closeLayer(); });
+  const drop = $('#drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = 'var(--acc)'; });
+  drop.addEventListener('dragleave', () => { drop.style.borderColor = '#d7d7d0'; });
+  drop.addEventListener('drop', async e => { e.preventDefault(); const it = e.dataTransfer.items && e.dataTransfer.items[0]; const hp = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null; const f = e.dataTransfer.files[0]; let h = null; try { h = hp ? await hp : null; } catch {} if (f) readImport(f, h && h.kind === 'file' ? h : null); });
+  if (S.local && window.showOpenFilePicker) drop.addEventListener('click', async e => { e.preventDefault(); try { const [h] = await window.showOpenFilePicker({ types: [XLSX_TYPE, { description: 'Excel', accept: { 'application/vnd.ms-excel': ['.xls', '.xlsm'], 'text/csv': ['.csv'] } }] }); readImport(await h.getFile(), h); } catch (err) { if (err && err.name !== 'AbortError') $('#impFile').click(); } });
+  $('#impFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) readImport(f); });
+  loadXLSX().catch(() => {});
+}
+async function readImport(file, handle) {
+  const body = $('#impBody'); body.innerHTML = '<div class="mute">Läser ' + esc(file.name) + '…</div>';
+  try {
+    const X = await loadXLSX();
+    const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+    const sheets = wb.SheetNames.map(n => parseSheet(n, X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }))).filter(Boolean);
+    if (!sheets.length) { body.innerHTML = '<div style="color:var(--bad)">Hittade ingen flik med kolumnerna Anställd och veckor (v45, v46 …).</div>'; return; }
+    sheets.forEach(s => s.use = s.status);
+    S._imp = { file: file.name, handle: handle || null, wb, side: importSideSheets(X, wb), sheets, opt: { skipSigned: true, replace: false } };
+    renderImport();
+  } catch (e) { body.innerHTML = `<div style="color:var(--bad)">Kunde inte läsa filen: ${esc(e.message || e)}</div>`; }
+}
+function renderImport() {
+  const I = S._imp; const plan = planImport(I.sheets, I.opt); I.plan = plan;
+  const nNew = plan.projects.filter(p => !p.existing).length, nUpd = plan.projects.filter(p => p.existing).length;
+  const nA = plan.projects.reduce((s, p) => s + p.allocs.length, 0), nH = plan.projects.reduce((s, p) => s + p.allocs.reduce((t, a) => t + a.tot, 0), 0);
+  const sheetRows = I.sheets.map((s, i) => `<div style="display:flex;align-items:center;gap:10px;padding:4px 0"><b style="min-width:110px">${esc(s.name)}</b><span class="faint" style="font-size:12px;min-width:120px">${s.weeks.length ? wlabel(s.weeks[0]) + '–' + wlabel(s.weeks[s.weeks.length - 1]) + ' ' + isoWeek(s.weeks[s.weeks.length - 1]).y : 'inga veckor'}</span><select class="ctl" data-sh="${i}">${s.hasProb ? `<option value="auto" ${s.use === 'auto' ? 'selected' : ''}>Status från ${esc(s.probHeader)} (100 % = Signerat)</option>` : ''}<option value="signerat" ${s.use === 'signerat' ? 'selected' : ''}>Importera som Signerat</option><option value="malbild" ${s.use === 'malbild' ? 'selected' : ''}>Importera som pipeline (50 %)</option><option value="skip" ${s.use === 'skip' ? 'selected' : ''}>Hoppa över</option></select></div>`).join('');
+  const projRows = plan.projects.map(p => `<tr><td><b>${esc(p.name)}</b> <span class="pill ${p.status}" style="margin-left:4px">${p.status === 'signerat' ? 'Signerat' : n1(p.newProb) + ' %'}</span><div class="faint" style="font-size:12px">${p.existing ? (p.change ? `Finns – ändras från ${p.existing.status === 'signerat' ? 'Signerat' : num(p.existing.probability) + ' %'}` : 'Finns – uppdateras') : 'Ny affär'}${p.note ? ' · ' + esc(p.note) : ''}</div></td><td style="font-size:12.5px">${p.allocs.map(a => `${esc(a.personName)} <span class="mono faint">${n1(a.tot)} h${a.rate != null ? ' · ' + nf.format(a.rate) + ' kr' : ''}</span>${a.existing ? '' : ' <span style="color:var(--acc);font-size:11px">ny rad</span>'}`).join('<br>') || '<span class="faint">inga timmar</span>'}</td></tr>`).join('');
+  $('#impBody').innerHTML = `<div class="mute" style="font-size:13px">${esc(I.file)}</div>
+    <div>${sheetRows}</div>
+    ${I.sheets.filter(s => s.use !== 'skip').length > 1 ? '' : '<span hidden>'}<div class="f chk"><label><input type="checkbox" id="impSkip" ${I.opt.skipSigned ? 'checked' : ''}> Hoppa över pipeline-rader för affärer som redan är signerade</label></div>${I.sheets.filter(s => s.use !== 'skip').length > 1 ? '' : '</span>'}
+    <div class="f chk"><label><input type="checkbox" id="impRepl" ${I.opt.replace ? 'checked' : ''}> Ersätt nuvarande planering – alla affärer och bemanningsrader tas bort och byggs upp från filen (personer, frånvaro och aktiviteter behålls)</label></div>
+    <div class="cards" style="margin:4px 0 0;grid-template-columns:repeat(4,1fr)"><div class="card" style="padding:8px 10px"><div class="k">Nya affärer</div><div class="v" style="font-size:17px">${nNew}</div></div><div class="card" style="padding:8px 10px"><div class="k">Uppdateras</div><div class="v" style="font-size:17px">${nUpd}</div></div><div class="card" style="padding:8px 10px"><div class="k">Nya personer</div><div class="v" style="font-size:17px">${plan.newPeople.size}</div></div><div class="card" style="padding:8px 10px"><div class="k">Rader · timmar</div><div class="v" style="font-size:17px">${nA} · ${n1(nH)}</div></div></div>
+    ${plan.newPeople.size ? `<div style="font-size:13px">Nya personer: ${[...plan.newPeople.values()].map(p => esc(p.name)).join(', ')}</div>` : ''}
+    <div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px"><table class="t">${projRows || '<tr><td class="faint">Inget att importera.</td></tr>'}</table></div>
+    ${plan.skipped.length ? `<details style="font-size:12.5px;color:var(--mute)"><summary>${plan.skipped.length} grupper hoppas över</summary>${plan.skipped.map(esc).join('<br>')}</details>` : ''}
+    <div class="faint" style="font-size:12px">Befintliga rader får filens timmar för veckorna i filen. Övriga veckor och allt som inte finns i filen lämnas orört.</div>`;
+  const ft = $('#impCancel').parentElement;
+  if (!$('#impGo')) ft.insertAdjacentHTML('beforeend', '<button class="btn pri" id="impGo">Importera</button>');
+  $('#impGo').disabled = !nA && !nNew;
+  $('#impGo').onclick = doImport;
+  $('#impBody').querySelectorAll('[data-sh]').forEach(s => s.onchange = () => { I.sheets[+s.dataset.sh].use = s.value; renderImport(); });
+  $('#impSkip').onchange = e => { I.opt.skipSigned = e.target.checked; renderImport(); };
+  $('#impRepl').onchange = e => { I.opt.replace = e.target.checked; renderImport(); };
+  $('#impGo').textContent = I.opt.replace ? 'Ersätt och importera' : 'Importera';
+}
+function openImportWith(I) { openImport(); S._imp = I; renderImport(); }
+async function doImport() {
+  const { plan, opt } = S._imp; const go = $('#impGo');
+  if (opt.replace) { const keep = S._imp; if (!(await confirmBox(`Alla ${S.projects.length} affärer och ${S.allocations.length} bemanningsrader tas bort och ersätts med innehållet i filen.`, 'Ersätt'))) { S._imp = keep; openImportWith(keep); return; } openImportWith(keep); }
+  const go2 = $('#impGo'); go2.disabled = true; go2.textContent = 'Importerar…';
+  const pid = {};
+  try {
+    if (opt.replace) { for (const a of S.allocations.slice()) await del('allocations', a.id); for (const p of S.projects.slice()) await del('projects', p.id); }
+    for (const [k, p] of plan.newPeople) { const id = await put('people', null, { name: p.name, role: '', capacity: 40, rate: p.rate, active: true }); if (!id) throw 0; pid[k] = id; }
+    let ci = S.projects.length;
+    for (const p of plan.projects) {
+      let projId;
+      if (p.existing) { projId = p.existing.id; if (p.change || (p.note && !p.existing.note)) await put('projects', projId, { ...p.existing, status: p.status, probability: p.newProb, note: p.existing.note || p.note }); }
+      else { projId = await put('projects', null, { name: p.name, status: p.status, probability: p.newProb, note: p.note, billable: true, color: PALETTE[ci++ % PALETTE.length] }); if (!projId) throw 0; }
+      for (const a of p.allocs) {
+        const personId = a.perKey.startsWith('new:') ? pid[a.perKey] : a.perKey;
+        if (a.existing) { const hours = { ...(a.existing.hours || {}) }; for (const w of a.weeks) delete hours[w]; Object.assign(hours, a.hours); await put('allocations', a.existing.id, { ...a.existing, hours, rate: a.rate != null ? a.rate : a.existing.rate }); }
+        else await put('allocations', null, { projectId: projId, personId, rate: a.rate != null ? a.rate : num(byId('people', personId)?.rate), hours: a.hours });
+      }
+    }
+    if (S._imp.side) await applySideSheets(S._imp.side);
+    const main = S._imp.sheets.find(x => x.use !== 'skip');
+    S.source = { name: S._imp.file, handle: S._imp.handle, wb: S._imp.wb, mainSheet: main ? main.name : 'Labbet' };
+    closeLayer(); toast('Importen är klar.');
+  } catch { const g = $('#impGo'); if (g) { g.textContent = 'Importera'; g.disabled = false; } }
+}
+
+// ---------- Save to Excel ----------
+function colL(i) { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function exportWeeks() {
+  const ks = []; for (const a of S.allocations) for (const k of Object.keys(a.hours || {})) if (num(a.hours[k]) > 0) ks.push(k);
+  if (!ks.length) return weeks();
+  ks.sort(); const out = []; for (let w = monday(ks[0]); w <= ks[ks.length - 1] && out.length < 104; w = addW(w, 1)) out.push(w);
+  return out;
+}
+function buildPlanSheet(X) {
+  const ws = exportWeeks(); const W0 = 4; const tc = W0 + ws.length, sc = tc + 1;
+  const aoa = [['KUND', 'Sannolikhet', 'Anställd', 'Timpris', ...ws.map(w => 'v' + isoWeek(w).w), 'Tim', 'SEK']];
+  for (const p of sortedProjects()) {
+    const label = p.name + (p.note ? ` (${p.note})` : ''); const prob = (p.status === 'signerat' ? 100 : num(p.probability)) / 100;
+    const allocs = S.allocations.filter(a => a.projectId === p.id).sort((a, b) => (byId('people', a.personId)?.name || '').localeCompare(byId('people', b.personId)?.name || '', 'sv'));
+    if (!allocs.length) { aoa.push([label, prob, null, null, ...ws.map(() => null), null, null]); continue; }
+    allocs.forEach((a, i) => aoa.push([i === 0 ? label : null, i === 0 ? prob : null, byId('people', a.personId)?.name || '', num(a.rate), ...ws.map(w => hoursAt(a, w) || null), null, null]));
+  }
+  const last = aoa.length; aoa.push(['TOTALT', null, null, null, ...ws.map(() => null), null, null]);
+  const sh = X.utils.aoa_to_sheet(aoa);
+  for (let r = 2; r <= last; r++) {
+    const row = aoa[r - 1]; if (!row[2]) continue;
+    const tot = ws.reduce((s, _, i) => s + (row[W0 + i] || 0), 0);
+    sh[colL(tc) + r] = { t: 'n', v: tot, f: `SUM(${colL(W0)}${r}:${colL(tc - 1)}${r})` };
+    sh[colL(sc) + r] = { t: 'n', v: tot * (row[3] || 0), f: `${colL(tc)}${r}*D${r}`, z: '#,##0' };
+    if (row[1] != null) sh['B' + r].z = '0%';
+  }
+  for (let r = 2; r <= last; r++) if (aoa[r - 1][1] != null && sh['B' + r]) sh['B' + r].z = '0%';
+  const tr = last + 1;
+  for (let c = W0; c <= sc; c++) { let v = 0; for (let r = 2; r <= last; r++) { const cell = sh[colL(c) + r]; if (cell && typeof cell.v === 'number') v += cell.v; } sh[colL(c) + tr] = { t: 'n', v, f: `SUM(${colL(c)}2:${colL(c)}${last})`, ...(c === sc ? { z: '#,##0' } : {}) }; }
+  sh['!cols'] = [{ wch: 22 }, { wch: 11 }, { wch: 12 }, { wch: 9 }, ...ws.map(() => ({ wch: 6 })), { wch: 7 }, { wch: 12 }];
+  sh['!ref'] = 'A1:' + colL(sc) + tr;
+  return sh;
+}
+function buildWorkbook(X) {
+  const src = S.source; const mainName = (src && src.mainSheet) || 'Labbet';
+  const wb = X.utils.book_new();
+  const extra = ['Personer', 'Frånvaro', 'Tidkoder'];
+  const order = src && src.wb ? src.wb.SheetNames.slice() : [mainName];
+  if (!order.includes(mainName)) order.unshift(mainName);
+  for (const n of extra) if (!order.includes(n)) order.push(n);
+  const people = sortPeople(S.people);
+  const pSh = X.utils.aoa_to_sheet([['Namn', 'Roll', 'Kapacitet h/v', 'Timpris', 'Aktiv'], ...people.map(p => [p.name, p.role || '', num(p.capacity) || 40, num(p.rate), p.active === false ? 'Nej' : 'Ja'])]);
+  pSh['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 13 }, { wch: 9 }, { wch: 6 }];
+  const ab = S.absences.slice().sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const aSh = X.utils.aoa_to_sheet([['Person', 'Typ', 'Från vecka', 'Till vecka', 'Från (måndag)', 'Till (måndag)', 'Timmar/v (tomt = heltid)'], ...ab.map(a => [byId('people', a.personId)?.name || '', a.type || '', 'v' + isoWeek(a.start).w, 'v' + isoWeek(a.end).w, a.start, a.end, a.hours === '' || a.hours == null ? null : num(a.hours)])]);
+  aSh['!cols'] = [{ wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 22 }];
+  const tkWeeks = (() => { const set = new Set(exportWeeks()); for (const d of S.days) if (Object.keys(actMap(d.personId, d.week)).length) set.add(d.week); return [...set].sort(); })();
+  const tkRows = [];
+  for (const per of sortPeople(S.people)) {
+    const keys = new Set(); for (const w of tkWeeks) for (const k of Object.keys(actMap(per.id, w))) keys.add(k);
+    const sorted = [...keys].sort((a, b) => { const [ca, pa] = a.split('|'), [cb, pb] = b.split('|'); return (byId('projects', pa)?.name || 'ö').localeCompare(byId('projects', pb)?.name || 'ö', 'sv') || ca.localeCompare(cb); });
+    for (const k of sorted) { const [c, pj] = k.split('|'); tkRows.push([per.name, pj ? (byId('projects', pj)?.name || '') : '', c + ' ' + DAYCODES[c].label, ...tkWeeks.map(w => actHours(per.id, w, c, pj) || null)]); }
+  }
+  const dSh = X.utils.aoa_to_sheet([['Person', 'Kund', 'Tidkod', ...tkWeeks.map(w => 'v' + isoWeek(w).w)], ...tkRows]);
+  dSh['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 22 }, ...tkWeeks.map(() => ({ wch: 6 }))];
+  for (const n of order) {
+    if (n === mainName) X.utils.book_append_sheet(wb, buildPlanSheet(X), n);
+    else if (n === 'Personer') X.utils.book_append_sheet(wb, pSh, n);
+    else if (n === 'Frånvaro') X.utils.book_append_sheet(wb, aSh, n);
+    else if (n === 'Tidkoder') X.utils.book_append_sheet(wb, dSh, n);
+    else if (src && src.wb && src.wb.Sheets[n]) X.utils.book_append_sheet(wb, src.wb.Sheets[n], n);
+  }
+  return X.write(wb, { bookType: 'xlsx', type: 'array' });
+}
+const XLSX_TYPE = { description: 'Excel-arbetsbok', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } };
+async function writeHandle(h, buf) { if (h.requestPermission && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Ingen skrivbehörighet till filen.'); const w = await h.createWritable(); await w.write(buf); await w.close(); }
+async function saveExcel(mode) {
+  let X; try { X = await loadXLSX(); } catch { toast('Kunde inte ladda Excel-stödet – kontrollera internetanslutningen.'); return; }
+  const buf = buildWorkbook(X); const name = (S.source && S.source.name) || 'Resursplan.xlsx';
+  try {
+    if (mode === 'same' && S.source && S.source.handle) { await writeHandle(S.source.handle, buf); toast('Sparat i ' + name + '.'); return; }
+    if (S.local && window.showSaveFilePicker) { const h = await window.showSaveFilePicker({ suggestedName: name, types: [XLSX_TYPE] }); await writeHandle(h, buf); S.source = { ...(S.source || {}), name: h.name, handle: h }; toast('Sparat i ' + h.name + '.'); return; }
+    const dl = !S.local ? await window.claude?.use?.('downloads') : null;
+    if (dl) { await dl.save({ filename: name, data: new Blob([buf]) }); toast('Excel-filen är sparad.'); return; }
+    const url = URL.createObjectURL(new Blob([buf], { type: XLSX_TYPE.accept[Object.keys(XLSX_TYPE.accept)[0]] && 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Excel-filen laddas ner.');
+  } catch (e) {
+    if (e && (e.name === 'AbortError' || e.code === 'declined')) return;
+    toast('Kunde inte spara: ' + ((e && (e.message || e.code)) || 'okänt fel'));
+  }
+}
+function openSave() {
+  const src = S.source; const canSame = !!(src && src.handle);
+  const where = S.local ? (canSame ? `Ändringarna kan skrivas direkt till <b>${esc(src.name)}</b>, eller sparas som en ny fil.` : (window.showSaveFilePicker ? 'Du väljer var filen ska sparas. Välj din befintliga Excel-fil för att skriva över den.' : 'Filen laddas ner. Ersätt din befintliga fil med den om du vill.')) : 'Filen laddas ner till din dator. Ersätt din befintliga Excel-fil med den om du vill.';
+  $('#layer').innerHTML = `<div class="ov" id="ov"><div class="mod"><h3>Exportera ut data</h3><div class="bd">
+    <div>${where}</div>
+    <div class="mute" style="font-size:12.5px">Filen får samma upplägg som du laddar in: kund/affär, sannolikhet, anställd, timpris och veckor, med summeringar som formler. Personer och frånvaro hamnar i egna flikar. ${src && src.wb ? 'Övriga flikar från originalfilen behålls (värden, inte formatering).' : ''} Excel-formatering som färger och kolumnbredder i originalet följer inte med.</div>
+  </div><div class="ft"><span class="sp"></span><button class="btn" id="sCancel">Avbryt</button>${canSame ? '<button class="btn" id="sNew">Spara som ny fil…</button><button class="btn green" id="sSame">Spara i ' + esc(src.name) + '</button>' : '<button class="btn green" id="sNew">Spara</button>'}</div></div></div>`;
+  $('#sCancel').onclick = closeLayer; $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') closeLayer(); });
+  $('#sNew').onclick = () => { closeLayer(); saveExcel('new'); };
+  if (canSame) $('#sSame').onclick = () => { closeLayer(); saveExcel('same'); };
+}
+function importSideSheets(X, wb) {
+  const out = { people: [], absences: [], days: [], acts: [] };
+  for (const n of wb.SheetNames) {
+    const rows = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }); const H = (rows[0] || []).map(c => String(c ?? '').trim().toLowerCase());
+    if (/^personer$/i.test(n) && H.includes('namn')) { const ix = k => H.findIndex(h => h.startsWith(k)); for (const r of rows.slice(1)) { const name = String(r[ix('namn')] ?? '').trim(); if (!name) continue; out.people.push({ name, role: ix('roll') >= 0 ? String(r[ix('roll')] ?? '').trim() : null, capacity: ix('kapacitet') >= 0 ? num(r[ix('kapacitet')]) : null, rate: ix('timpris') >= 0 ? num(r[ix('timpris')]) : null, active: ix('aktiv') >= 0 ? !/^nej$/i.test(String(r[ix('aktiv')] ?? '')) : null }); } }
+    if (/^frånvaro$/i.test(n) && H.includes('person')) { const ix = k => H.findIndex(h => h.startsWith(k)); for (const r of rows.slice(1)) { const person = String(r[ix('person')] ?? '').trim(); const s = String(r[ix('från (')] ?? '').trim(), e = String(r[ix('till (')] ?? '').trim(); if (!person || !/^\d{4}-\d\d-\d\d$/.test(s)) continue; const hcol = ix('timmar'); const hv = hcol >= 0 ? r[hcol] : null; out.absences.push({ person, type: String(r[ix('typ')] ?? 'Övrigt').trim() || 'Övrigt', start: monday(s), end: monday(/^\d{4}-\d\d-\d\d$/.test(e) ? e : s), hours: hv == null || hv === '' ? '' : num(hv) }); } }
+    if (/^tidkoder$/i.test(n) && H.includes('person')) { const ix = k => H.findIndex(h => h.startsWith(k)); const wk = []; H.forEach((h, i) => { const m = h.match(/^v(?:ecka)?\s*(\d{1,2})$/i); if (m) { const w = weekMonday(+m[1]); if (w) wk.push({ i, w }); } }); for (const r of rows.slice(1)) { const person = String(r[ix('person')] ?? '').trim(); const code = String(r[ix('tidkod')] ?? '').trim().charAt(0); if (!person || !DAYCODES[code]) continue; const kund = String(r[ix('kund')] ?? '').trim(); for (const { i, w } of wk) out.acts.push({ person, kund, code, week: w, hours: num(r[i]) }); } }
+    if (/^dagar$/i.test(n) && H.includes('person')) { const ix = k => H.findIndex(h => h.startsWith(k)); const dn = ['mån', 'tis', 'ons', 'tor', 'fre'].map(k => H.indexOf(k)); for (const r of rows.slice(1)) { const person = String(r[ix('person')] ?? '').trim(); if (!person) continue; const md = String(r[ix('måndag')] ?? '').trim(); let w = /^\d{4}-\d\d-\d\d$/.test(md) ? monday(md) : null; if (!w) { const m = String(r[ix('vecka')] ?? '').match(/(\d{1,2})/); if (m) w = weekMonday(+m[1]); } if (!w) continue; const d = {}; const pp = {}; dn.forEach((ci, i) => { if (ci < 0) return; const v = String(r[ci] ?? '').trim(); const m2 = v.match(/^([1-4])(?:\s*[:·–-]\s*(.+))?$/); if (m2) { d[i] = m2[1]; if (m2[2]) (pp[i] = m2[2].trim()); } }); out.days.push({ person, week: w, d, pp }); } }
+  }
+  return out;
+}
+async function applySideSheets(side) {
+  let changed = 0;
+  for (const p of side.people) {
+    const ex = findByName('people', p.name);
+    if (!ex) { await put('people', null, { name: p.name, role: p.role || '', capacity: p.capacity || 40, rate: p.rate || 0, active: p.active !== false }); changed++; continue; }
+    const upd = { ...ex }; if (p.role != null) upd.role = p.role; if (p.capacity) upd.capacity = p.capacity; if (p.rate != null) upd.rate = p.rate; if (p.active != null) upd.active = p.active;
+    if (JSON.stringify(clean(upd)) !== JSON.stringify(clean(ex))) { await put('people', ex.id, upd); changed++; }
+  }
+  for (const a of side.absences) {
+    const per = findByName('people', a.person); if (!per) continue;
+    if (S.absences.some(x => x.personId === per.id && x.start === a.start && x.end === a.end && (x.type || '') === a.type)) continue;
+    await put('absences', null, { personId: per.id, type: a.type, start: a.start, end: a.end, hours: a.hours }); changed++;
+  }
+  for (const x of side.acts || []) {
+    const per = findByName('people', x.person); if (!per) continue; const pj = x.kund && x.code !== '4' ? findByName('projects', x.kund) : null;
+    if (x.kund && x.code !== '4' && !pj) continue;
+    if (setActHours(per.id, x.week, x.code, pj ? pj.id : '', Math.min(40, x.hours))) changed++;
+  }
+  for (const x of side.days || []) {
+    const per = findByName('people', x.person); if (!per) continue;
+    for (let i = 0; i < 5; i++) { const pj = x.pp && x.pp[i] ? findByName('projects', x.pp[i]) : null; if (setDay(per.id, x.week, String(i), x.d[i] || '', pj ? pj.id : '')) changed++; }
+  }
+  if (dayPending.size) { clearTimeout(dayFlushT); await flushDays(); }
+  return changed;
+}
+
+// ---------- popovers ----------
+function popover(anchor, html) {
+  const r = anchor.getBoundingClientRect();
+  $('#layer').innerHTML = `<div class="pop" id="pop">${html}</div>`;
+  const p = $('#pop'); const pw = 310; let x = r.left + r.width / 2 - pw / 2; x = Math.max(8, Math.min(window.innerWidth - pw - 8, x));
+  let y = r.bottom + 6; const ph = p.offsetHeight; if (y + ph > window.innerHeight - 8) y = Math.max(8, r.top - ph - 6);
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+}
+function cellPop(el, pid, w) {
+  const p = byId('people', pid); if (!p) return;
+  const list = bookedList(p, w); const av = avail(p, w); const bk = list.reduce((s, x) => s + x.h, 0); const ab = absenceHours(p, w);
+  const abs = S.absences.filter(a => a.personId === p.id && a.start <= w && w <= a.end);
+  popover(el, `<h4>${esc(p.name)} · ${wlabel(w)}</h4><div class="mute" style="margin-bottom:8px">${n1(bk)} av ${n1(av)} h bokat (${modeLabel()})${ab ? ` · ${n1(ab)} h frånvaro` : ''}</div>
+    ${list.map(x => `<div class="li"><span class="${x.a ? 'lnk' : ''}" ${x.a ? `data-a="edit-alloc" data-id="${x.a.id}"` : ''}><span class="dot" style="background:${esc(x.p?.color || '#888')}"></span>${esc(x.p?.name || 'Utan kund')}</span><span class="mono">${n1(x.raw)} h${x.f < 1 ? ` <span class="faint">→ ${n1(x.h)}</span>` : ''}</span></div>`).join('')}
+    ${abs.map(a => `<div class="li"><span class="lnk" data-a="edit-absence" data-id="${a.id}" style="color:var(--bad)">${esc(a.type)}</span><span class="mono">${a.hours === '' || a.hours == null ? 'heltid' : n1(num(a.hours)) + ' h'}</span></div>`).join('')}
+    ${!list.length && !abs.length ? '<div class="faint">Inget bokat.</div>' : ''}
+    ${av - bk > 0.05 ? `<div style="margin-top:8px;color:var(--free);font-weight:600">${n1(av - bk)} h lucka</div>` : ''}
+    ${S.canWrite ? `<div class="acts2"><button class="btn sm" data-a="new-alloc" data-person="${p.id}" data-w="${w}">+ Bemanna</button><button class="btn sm" data-a="new-absence" data-person="${p.id}" data-w="${w}">+ Frånvaro</button>${av - bk > 0.05 ? `<button class="btn sm" data-a="gap" data-pid="${p.id}" data-w="${w}">Fyll lucka</button>` : ''}</div>` : ''}`);
+}
+function gapPop(el, pid, w) {
+  const p = byId('people', pid); if (!p) return; const f = freeH(p, w);
+  const fit = S.activities.filter(a => (!a.role || !p.role || a.role === p.role) && fitsFor(a).some(x => x.p.id === pid && x.w === w));
+  popover(el, `<h4>${esc(p.name)} · ${wlabel(w)}</h4><div style="color:var(--free);font-weight:600;margin-bottom:8px">${n1(f)} h ledigt ≈ ${kr(f * num(p.rate))}</div>
+    ${fit.length ? '<div class="mute" style="margin-bottom:4px">Aktiviteter som ryms från den här veckan:</div>' + fit.map(a => `<div class="li"><span>${esc(a.name)}</span><button class="btn sm" data-a="book" data-act="${a.id}" data-pid="${p.id}" data-w="${w}">Boka in</button></div>`).join('') : '<div class="faint">Ingen aktivitet i katalogen ryms här.</div>'}
+    ${S.canWrite ? `<div class="acts2"><button class="btn sm" data-a="new-alloc" data-person="${p.id}" data-w="${w}">+ Bemanna befintlig affär</button><button class="btn sm" data-a="new-activity">+ Ny aktivitet</button></div>` : ''}`);
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (!t) { if (!e.target.closest('#pop') && $('#pop')) closeLayer(); return; }
+  const a = t.dataset.a, id = t.dataset.id;
+  if (a !== 'cell' && a !== 'gap' && a !== 'week-menu' && $('#pop') && !t.closest('#pop')) closeLayer();
+  switch (a) {
+    case 'new-person': return editPerson(null);
+    case 'edit-person': return editPerson(byId('people', id));
+    case 'new-project': return editProject(null);
+    case 'edit-project': if (S._dragJustEnded) return; return editProject(byId('projects', id));
+    case 'new-alloc': return editAlloc(null, { projectId: t.dataset.pid, personId: t.dataset.person, week: t.dataset.w });
+    case 'edit-alloc': return editAlloc(byId('allocations', id));
+    case 'new-absence': return editAbsence(null, { personId: t.dataset.person, week: t.dataset.w });
+    case 'edit-absence': return editAbsence(byId('absences', id));
+    case 'new-activity': return editActivity(null);
+    case 'edit-activity': return editActivity(byId('activities', id));
+    case 'book': { const act = byId('activities', t.dataset.act); if (act && S.canWrite) bookActivity(act, t.dataset.pid, t.dataset.w); return; }
+    case 'toggle-proj': S.collapsed.has(id) ? S.collapsed.delete(id) : S.collapsed.add(id); setPref('collapsed', [...S.collapsed]); return render();
+    case 'toggle-person': S.open.has(id) ? S.open.delete(id) : S.open.add(id); return render();
+    case 'cell': return cellPop(t, t.dataset.pid, t.dataset.w);
+    case 'gap': return gapPop(t, t.dataset.pid, t.dataset.w);
+    case 'import': return openImport();
+    case 'paint': S.paint = t.dataset.code; return render();
+    case 'week-menu': return weekMenu(t, t.dataset.w);
+    case 'week-copy': return weekCopy(t.dataset.w);
+    case 'week-clear': return weekClear(t.dataset.w);
+    case 'save-excel': return openSave();
+    case 'clear-demo': (async () => { const items = S.activities.filter(x => x.demo); if (!(await confirmBox(`${items.length} exempelaktiviteter tas bort. Teamets affärer och personer ligger kvar.`))) return; for (const x of items) await del('activities', x.id); for (const col of ['people', 'projects', 'allocations']) for (const x of S[col].filter(x => x.demo)) { const c = clean(x); delete c.demo; await put(col, x.id, c); } })(); return;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLayer(); });
+
+// grid editing
+const vEl = $('#view');
+vEl.addEventListener('input', e => { if (e.target.matches('.cell,.rin')) e.target.dataset.dirty = '1'; });
+vEl.addEventListener('focusin', e => { if (e.target.matches('.cell,.rin')) setTimeout(() => e.target.select && e.target.select(), 0); });
+async function commit(el) {
+  if (el.dataset.dirty !== '1') return;
+  el.dataset.dirty = '';
+  if (el.dataset.alloc) {
+    const a = byId('allocations', el.dataset.alloc); if (!a) return;
+    const v = num(el.value); const hours = { ...(a.hours || {}) };
+    if (v > 0) hours[el.dataset.w] = v; else delete hours[el.dataset.w];
+    if (num((a.hours || {})[el.dataset.w]) === v) return;
+    a.hours = hours; // optimistic
+    await put('allocations', a.id, { ...a, hours });
+  } else if (el.dataset.rate) {
+    const a = byId('allocations', el.dataset.rate); if (!a) return; const v = num(el.value);
+    if (num(a.rate) === v) return; a.rate = v; await put('allocations', a.id, { ...a, rate: v });
+  }
+}
+vEl.addEventListener('focusout', e => { if (e.target.matches('.cell,.rin')) { commit(e.target).then(() => { if (S.deferred) { S.deferred = false; schedule(); } }); if (S.deferred && e.target.dataset.dirty !== '1') { S.deferred = false; schedule(); } } });
+vEl.addEventListener('keydown', e => {
+  const el = e.target; if (!el.matches('.cell')) { if (el.matches('.rin') && e.key === 'Enter') el.blur(); return; }
+  const [aid, w] = el.dataset.k.split('|');
+  const move = (dr, dc) => {
+    const cells = [...vEl.querySelectorAll('.cell')]; const rowsIds = [...new Set(cells.map(c => c.dataset.alloc))];
+    const ws = weeks(); let r = rowsIds.indexOf(aid) + dr, c = ws.indexOf(w) + dc;
+    if (r < 0 || r >= rowsIds.length || c < 0 || c >= ws.length) return;
+    const tgt = vEl.querySelector(`[data-k="${CSS.escape(rowsIds[r] + '|' + ws[c])}"]`); if (tgt) { e.preventDefault(); tgt.focus(); }
+  };
+  if (e.key === 'Enter' || e.key === 'ArrowDown') move(1, 0);
+  else if (e.key === 'ArrowUp') move(-1, 0);
+  else if (e.key === 'ArrowRight' && (el.selectionStart === el.value.length || el.selectionEnd - el.selectionStart === el.value.length)) move(0, 1);
+  else if (e.key === 'ArrowLeft' && (el.selectionStart === 0)) move(0, -1);
+  else if (e.key === 'Escape') { const a = byId('allocations', aid); el.value = hoursAt(a, w) ? n1(hoursAt(a, w)) : ''; el.dataset.dirty = ''; el.blur(); }
+});
+// paste a row of numbers from Excel
+vEl.addEventListener('paste', e => {
+  const el = e.target; if (!el.matches('.cell') || !S.canWrite) return;
+  const txt = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\t\n]/.test(txt.trim())) return;
+  e.preventDefault();
+  const lines = txt.replace(/\r/g, '').split('\n').filter((l, i, arr) => l !== '' || i < arr.length - 1).map(l => l.split('\t'));
+  const cells = [...vEl.querySelectorAll('.cell')]; const rowsIds = [...new Set(cells.map(c => c.dataset.alloc))]; const ws = weeks();
+  const [aid, w] = el.dataset.k.split('|'); const r0 = rowsIds.indexOf(aid), c0 = ws.indexOf(w);
+  (async () => { for (let i = 0; i < lines.length; i++) { const a = byId('allocations', rowsIds[r0 + i]); if (!a) break; const hours = { ...(a.hours || {}) }; lines[i].forEach((v, j) => { const wk = ws[c0 + j]; if (!wk) return; const x = num(v); if (x > 0) hours[wk] = x; else delete hours[wk]; }); a.hours = hours; await put('allocations', a.id, { ...a, hours }); } schedule(); toast('Inklistrat.'); })();
+});
+
+// ---------- Dagar (day coding) ----------
+const DAYCODES = {
+  '1': { label: 'Planering sprint', short: 'Planering', bg: '#dbe5ff', fg: '#1e3fae' },
+  '2': { label: 'Genomförande sprint', short: 'Genomförande', bg: '#c9ecd9', fg: '#0d5c3c' },
+  '3': { label: 'Operations', short: 'Operations', bg: '#fde1bd', fg: '#8a4b00' },
+  '4': { label: 'Ledig', short: 'Ledig', bg: '#e9e9e6', fg: '#6b6f76' },
+};
+const DAYN = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre'];
+const dayDocId = (pid, w) => pid + '_' + w;
+let dayIndex = null, dayIndexSrc = null;
+function dayMap() { if (dayIndexSrc !== S.days) { dayIndex = new Map(); for (const d of S.days) dayIndex.set(dayDocId(d.personId, d.week), d); dayIndexSrc = S.days; } return dayIndex; }
+const dayCode = (pid, w, i) => { const d = dayMap().get(dayDocId(pid, w)); const c = d && d.d ? d.d[i] : ''; return DAYCODES[c] ? c : ''; };
+const dayProj = (pid, w, i) => { const d = dayMap().get(dayDocId(pid, w)); const p = d && d.p ? d.p[i] : ''; return p && byId('projects', p) ? p : ''; };
+// hours per activity code and client, per person-week (field h: {"code|projId": hours}); old day-codes (d/p) are read as days × capacity/5
+const actKey = (code, proj) => code + '|' + (proj || '');
+function legacyActHours(doc, cap) { const out = {}; if (!doc || !doc.d) return out; for (let i = 0; i < 5; i++) { const c = doc.d[i]; if (!DAYCODES[c]) continue; const pj = c !== '4' && doc.p && doc.p[i] ? doc.p[i] : ''; const k = actKey(c, pj); out[k] = (out[k] || 0) + cap / 5; } return out; }
+function actMap(pid, w) { const doc = dayMap().get(dayDocId(pid, w)); if (!doc) return {}; if (doc.h) return doc.h; const per = byId('people', pid); return legacyActHours(doc, num(per && per.capacity) || 40); }
+const actHours = (pid, w, code, proj) => num(actMap(pid, w)[actKey(code, proj)]);
+const ledigHours = (pid, w) => actHours(pid, w, '4', '');
+function setActHours(pid, w, code, proj, hrs) {
+  const id = dayDocId(pid, w); const h = { ...actMap(pid, w) }; const k = actKey(code, proj);
+  if (hrs > 0) h[k] = hrs; else delete h[k];
+  if (num(actMap(pid, w)[k]) === (hrs > 0 ? hrs : 0)) return false;
+  const doc = { id, personId: pid, week: w, h };
+  S.days = S.days.filter(x => x.id !== id).concat([doc]);
+  dayPending.set(id, doc); clearTimeout(dayFlushT); dayFlushT = setTimeout(flushDays, 350);
+  return true;
+}
+const ledigDays = (pid, w) => { const d = dayMap().get(dayDocId(pid, w)); if (!d || !d.d) return 0; let n = 0; for (let i = 0; i < 5; i++) if (d.d[i] === '4') n++; return n; };
+const dayPending = new Map(); let dayFlushT = 0;
+function setDay(pid, w, i, code, proj) {
+  const id = dayDocId(pid, w); const cur = dayMap().get(id);
+  const d = { ...((cur && cur.d) || {}) }; const p = { ...((cur && cur.p) || {}) };
+  if (code) d[i] = code; else delete d[i];
+  if (code && proj && code !== '4') p[i] = proj; else delete p[i];
+  if (((cur && cur.d) || {})[i] === d[i] && ((cur && cur.p) || {})[i] === p[i]) return false;
+  const doc = { id, personId: pid, week: w, d, p };
+  S.days = S.days.filter(x => x.id !== id).concat([doc]);
+  dayPending.set(id, doc); clearTimeout(dayFlushT); dayFlushT = setTimeout(flushDays, 350);
+  return true;
+}
+async function flushDays() {
+  const items = [...dayPending.values()]; dayPending.clear();
+  for (const doc of items) { if (Object.keys(doc.h || doc.d || {}).length) await put('days', doc.id, doc); else await del('days', doc.id); }
+}
+function dayCellHtml(c, pr) {
+  const proj = pr ? byId('projects', pr) : null;
+  return { cls: 'dc' + (c ? ' c' + c : '') + (proj ? ' hasp' : ''), style: proj ? `--pc:${esc(proj.color || '#888')}` : '', text: c };
+}
+function viewDagar() {
+  const people = visiblePeople();
+  if (!people.length) return emptyState();
+  const ws = weeks(); const today = todayStr(); const nw = nowW();
+  const sel = S.paint ?? '1';
+  const projSel = `<select class="ctl" id="paintProj" title="Kund som dagarna knyts till"><option value="">Ingen kund</option>${sortedProjects().map(p => `<option value="${p.id}" ${S.paintProj === p.id ? 'selected' : ''}>${esc(p.name)}${p.status === 'signerat' ? '' : ' (' + num(p.probability) + ' %)'}</option>`).join('')}</select>`;
+  const pal = Object.entries(DAYCODES).map(([k, v]) => `<button class="pc ${sel === k ? 'on' : ''}" data-a="paint" data-code="${k}" style="--bg:${v.bg};--fg:${v.fg}"><b>${k}</b>${v.label}</button>`).join('') + `<button class="pc ${sel === '' ? 'on' : ''}" data-a="paint" data-code="" style="--bg:#fff;--fg:#9aa0a6"><b>–</b>Rensa</button><span class="lbl" style="margin-left:8px">Kund</span>${projSel}`;
+  let h1 = '', h2 = '';
+  for (const w of ws) {
+    h1 += `<th colspan="5" class="dwk ${w === nw ? 'now' : ''}" data-a="week-menu" data-w="${w}" title="Kopiera veckans mönster framåt">${wlabel(w)} <span class="faint">${dshort(w)}</span></th>`;
+    for (let i = 0; i < 5; i++) { const ds = addDays(w, i); h2 += `<th class="dh ${ds === today ? 'today' : ''} ${i === 0 ? 'wkstart' : ''}">${DAYN[i][0]}<span>${new Date(parse(ds)).getUTCDate()}</span></th>`; }
+  }
+  let rows = '';
+  const teamCount = {}; Object.keys(DAYCODES).forEach(k => teamCount[k] = []);
+  const projCount = new Map(); // projectId -> per column counts
+  for (const p of people) {
+    const cnt = { '1': 0, '2': 0, '3': 0, '4': 0 };
+    let cells = '';
+    ws.forEach((w, wi) => {
+      const abs = absenceHours(p, w) - ledigDays(p.id, w) * (num(p.capacity) || 40) / 5 > 0;
+      for (let i = 0; i < 5; i++) {
+        const c = dayCode(p.id, w, i); const pr = dayProj(p.id, w, i); const col = wi * 5 + i;
+        if (c) { cnt[c]++; teamCount[c][col] = (teamCount[c][col] || 0) + 1; }
+        if (pr) { if (!projCount.has(pr)) projCount.set(pr, []); const arr = projCount.get(pr); arr[col] = (arr[col] || 0) + 1; }
+        const ds = addDays(w, i); const v = DAYCODES[c]; const h = dayCellHtml(c, pr); const pn = pr ? byId('projects', pr).name : '';
+        cells += `<td class="dd ${i === 0 ? 'wkstart' : ''} ${ds === today ? 'today' : ''}"><span class="${h.cls} ${abs && !c ? 'absw' : ''}" style="${h.style}" tabindex="0" data-dk="${p.id}|${w}|${i}" title="${esc(p.name)} · ${DAYN[i]} ${dshort(ds)}${v ? ' · ' + v.label : ''}${pn ? ' · ' + esc(pn) : ''}${abs ? ' · frånvaro registrerad denna vecka' : ''}">${h.text}</span></td>`;
+      }
+    });
+    rows += `<tr><td class="c0"><span class="lnk" data-a="edit-person" data-id="${p.id}">${esc(p.name)}</span> <span class="faint" style="font-size:12px">${esc(p.role || '')}</span></td>${cells}${['1', '2', '3', '4'].map(k => `<td class="dsum" style="color:${DAYCODES[k].fg}">${cnt[k] || ''}</td>`).join('')}</tr>`;
+  }
+  const ncol = ws.length * 5;
+  for (const k of Object.keys(DAYCODES)) {
+    rows += `<tr class="tot"><td class="c0" style="font-weight:500"><span class="dot" style="background:${DAYCODES[k].fg}"></span>${k} ${DAYCODES[k].label}</td>${Array.from({ length: ncol }, (_, i) => `<td class="dd ${i % 5 === 0 ? 'wkstart' : ''}"><span class="dt">${teamCount[k][i] || ''}</span></td>`).join('')}<td colspan="4"></td></tr>`;
+  }
+  const projRows = sortedProjects().filter(p => projCount.has(p.id));
+  if (projRows.length) {
+    rows += `<tr class="tot"><td class="c0" style="font-weight:600;background:#ecece7">Per kund · personer/dag</td><td colspan="${ncol + 4}" style="background:#ecece7"></td></tr>`;
+    for (const p of projRows) { const arr = projCount.get(p.id); const tot = arr.reduce((s, x) => s + (x || 0), 0);
+      rows += `<tr class="tot"><td class="c0" style="font-weight:500"><span class="dot" style="background:${esc(p.color || '#888')}"></span>${esc(p.name)}</td>${Array.from({ length: ncol }, (_, i) => `<td class="dd ${i % 5 === 0 ? 'wkstart' : ''}"><span class="dt">${arr[i] || ''}</span></td>`).join('')}<td colspan="4" class="dsum" style="text-align:left;padding-left:8px;font-weight:500;color:var(--mute)">${tot} dagar</td></tr>`; }
+  }
+  return `<div class="dpal">${S.canWrite ? pal : ''}<span class="sp"></span><span class="faint" style="font-size:12px">${S.canWrite ? 'Välj kod (och kund) och klicka eller dra över dagarna. Eller markera en dag och tryck 1–4, 0 rensar. Klicka på en veckorubrik för att kopiera mönstret framåt.' : ''}</span></div>
+  <div class="panel"><div class="scroller"><table class="g dg"><thead><tr><th class="c0" rowspan="2" style="text-align:left">Person</th>${h1}<th colspan="4" class="dwk">Summa dagar</th></tr><tr>${h2}${['1', '2', '3', '4'].map(k => `<th class="dh" style="color:${DAYCODES[k].fg}">${k}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="legend">${Object.entries(DAYCODES).map(([k, v]) => `<span><b style="background:${v.bg};color:${v.fg};text-align:center;font-size:10px;line-height:12px">${k}</b>${v.label}</span>`).join('')}<span><b style="background:#f6f6f3;box-shadow:inset 0 -3px 0 #c2410c"></b>Färgad underkant = kopplad till kund (håll musen över för namn)</span><span>Ledig (4) drar av en femtedel av veckokapaciteten per dag.</span></div>`;
+}
+const addDays = (s, n) => fmt(parse(s) + n * DAY);
+function weekMenu(el, w) {
+  if (!S.canWrite) return;
+  const ws = weeks(); const rest = ws.filter(x => x > w).length;
+  popover(el, `<h4>${wlabel(w)} · kopiera mönster</h4><div class="mute" style="margin-bottom:8px">Kopierar alla personers dagkoder och kunder i ${wlabel(w)} till kommande veckor. Befintliga koder i de veckorna skrivs över.</div>
+    <div class="f"><label>Antal veckor framåt</label><input type="number" id="cpN" min="1" max="52" value="${Math.max(1, Math.min(rest || 1, 4))}" class="ctl" style="width:80px"></div>
+    <div class="f chk" style="margin-top:6px"><label><input type="checkbox" id="cpAlt"> Varannan vecka (sprintrytm 2 veckor: kopierar ${wlabel(w)} och ${wlabel(addW(w, 1))} som ett par)</label></div>
+    <div class="acts2"><button class="btn sm green" data-a="week-copy" data-w="${w}">Kopiera</button><button class="btn sm danger" data-a="week-clear" data-w="${w}">Rensa ${wlabel(w)}</button></div>`);
+}
+async function weekCopy(w) {
+  const n = Math.max(1, Math.min(52, Math.round(num($('#cpN') && $('#cpN').value) || 1))); const alt = $('#cpAlt') && $('#cpAlt').checked;
+  closeLayer();
+  const people = visiblePeople(); let changed = 0;
+  const src = alt ? [w, addW(w, 1)] : [w];
+  for (const p of people) for (let k = 1; k <= n; k++) for (let si = 0; si < src.length; si++) {
+    const from = src[si]; const to = addW(from, k * src.length);
+    for (let i = 0; i < 5; i++) if (setDay(p.id, to, String(i), dayCode(p.id, from, i), dayProj(p.id, from, i))) changed++;
+  }
+  render(); toast(changed ? 'Kopierat.' : 'Inget att ändra.');
+}
+function weekClear(w) { closeLayer(); for (const p of visiblePeople()) for (let i = 0; i < 5; i++) setDay(p.id, w, String(i), ''); render(); }
+let painting = null;
+const applyCellLook = (c, code, proj) => { const h = dayCellHtml(code, proj); c.className = h.cls; c.setAttribute('style', h.style); c.textContent = h.text; };
+vEl.addEventListener('change', e => { if (e.target.id === 'paintProj') { S.paintProj = e.target.value; } });
+vEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.dc'); if (!c || !S.canWrite) return;
+  e.preventDefault(); c.focus();
+  const [pid, w, i] = c.dataset.dk.split('|'); const code = S.paint ?? '1'; const proj = code && code !== '4' ? (S.paintProj || '') : '';
+  const same = dayCode(pid, w, i) === code && dayProj(pid, w, i) === proj;
+  painting = same ? { code: '', proj: '', seen: new Set() } : { code, proj, seen: new Set() };
+  paintCell(c);
+});
+function paintCell(c) {
+  if (!painting || painting.seen.has(c.dataset.dk)) return; painting.seen.add(c.dataset.dk);
+  const [pid, w, i] = c.dataset.dk.split('|'); setDay(pid, w, i, painting.code, painting.proj);
+  applyCellLook(c, painting.code, painting.proj);
+}
+vEl.addEventListener('pointerover', e => { if (!painting) return; const c = e.target.closest('.dc'); if (c) paintCell(c); });
+document.addEventListener('pointerup', () => { if (painting) { painting = null; schedule(); } });
+vEl.addEventListener('keydown', e => {
+  const c = e.target; if (!c.classList || !c.classList.contains('dc')) return;
+  const [pid, w, i] = c.dataset.dk.split('|');
+  const all = [...vEl.querySelectorAll('.dc')]; const idx = all.indexOf(c); const perRow = weeks().length * 5;
+  const go = d => { const t = all[idx + d]; if (t) { e.preventDefault(); t.focus(); } };
+  if (/^[1-4]$/.test(e.key) && S.canWrite) { e.preventDefault(); const proj = e.key !== '4' ? (S.paintProj || '') : ''; setDay(pid, w, i, e.key, proj); applyCellLook(c, e.key, proj); go(1); schedule(); }
+  else if ((e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') && S.canWrite) { e.preventDefault(); setDay(pid, w, i, ''); applyCellLook(c, '', ''); schedule(); }
+  else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === 'ArrowDown') go(perRow); else if (e.key === 'ArrowUp') go(-perRow);
+});
+
+// activity-day cells in Beläggning
+function setCodeDays(pid, w, code, proj, n) {
+  n = Math.max(0, Math.min(5, Math.round(n)));
+  const mine = [0, 1, 2, 3, 4].filter(i => dayCode(pid, w, i) === code && dayProj(pid, w, i) === proj);
+  if (n < mine.length) { for (const i of mine.slice(n).reverse()) setDay(pid, w, String(i), ''); return n; }
+  const free = [0, 1, 2, 3, 4].filter(i => !dayCode(pid, w, i));
+  const add = free.slice(0, n - mine.length);
+  for (const i of add) setDay(pid, w, String(i), code, proj);
+  return mine.length + add.length;
+}
+vEl.addEventListener('change', e => {
+  const el = e.target;
+  if (el.classList.contains('addcl') && el.value) { const set = S.extraClients[el.dataset.pid] || (S.extraClients[el.dataset.pid] = new Set()); set.add(el.value); render(); return; }
+});
+function commitAcell(el) {
+  if (el.dataset.dirty !== '1') return false; el.dataset.dirty = '';
+  const [pid, w, code, proj] = el.dataset.ak.split('|'); let want = num(el.value);
+  if (want > 40) { want = 40; toast('Max 40 timmar per cell.'); }
+  if (want < 0) want = 0;
+  setActHours(pid, w, code, proj, want);
+  el.value = want ? n1(want) : ''; el.classList.toggle('has', want > 0);
+  const per = byId('people', pid); const cap = num(per && per.capacity) || 40;
+  const tot = Object.entries(actMap(pid, w)).reduce((s, [k, v]) => s + num(v), 0);
+  if (tot > cap + 1e-9) toast(`${per ? per.name : 'Personen'} har ${n1(tot)} h tidkoder i ${wlabel(w)} – mer än kapaciteten ${n1(cap)} h.`);
+  return true;
+}
+vEl.addEventListener('input', e => { if (e.target.classList.contains('acell')) { e.target.value = e.target.value.replace(/[^0-9.,]/g, '').slice(0, 4); e.target.classList.toggle('has', num(e.target.value) > 0); e.target.dataset.dirty = '1'; } });
+vEl.addEventListener('focusin', e => { if (e.target.classList.contains('acell')) setTimeout(() => { if (e.target.dataset.dirty !== '1') e.target.select(); }, 0); });
+vEl.addEventListener('focusout', e => { if (e.target.classList.contains('acell')) { const did = commitAcell(e.target); if (did || S.deferred) { S.deferred = false; schedule(); } } });
+vEl.addEventListener('keydown', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('acell')) return;
+  const all = [...vEl.querySelectorAll('.acell')]; const idx = all.indexOf(el); const per = weeks().length;
+  const go = d => { const t = all[idx + d]; if (t) { e.preventDefault(); t.focus(); } };
+  if (e.key === 'Enter' || e.key === 'ArrowDown') go(per); else if (e.key === 'ArrowUp') go(-per);
+  else if (e.key === 'ArrowRight' || e.key === 'Tab' && !e.shiftKey) { if (e.key === 'ArrowRight') go(1); }
+  else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === 'Escape') { el.dataset.dirty = ''; el.blur(); }
+});
+// gantt drag
+vEl.addEventListener('pointerdown', e => {
+  const bar = e.target.closest('[data-drag]'); if (!bar || !S.canWrite) return;
+  const a = byId('allocations', bar.dataset.drag); if (!a) return;
+  e.preventDefault();
+  const mode = e.target.classList.contains('rh') ? 'r' : e.target.classList.contains('lh') ? 'l' : 'm';
+  const W = 54, x0 = e.clientX, left0 = parseFloat(bar.style.left), width0 = parseFloat(bar.style.width);
+  let dw = 0; bar.classList.add('drag'); bar.setPointerCapture(e.pointerId);
+  const mv = ev => { dw = Math.round((ev.clientX - x0) / W); if (mode === 'm') bar.style.left = (left0 + dw * W) + 'px'; else if (mode === 'r') bar.style.width = Math.max(W - 2, width0 + dw * W) + 'px'; else { const nw = Math.max(W - 2, width0 - dw * W); bar.style.left = (left0 + (width0 - nw)) + 'px'; bar.style.width = nw + 'px'; } };
+  const up = async () => {
+    bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.classList.remove('drag');
+    if (!dw) { if (mode === 'm') editAlloc(a); else render(); return; }
+    const sp = allocSpan(a); if (!sp) return render();
+    let hours = { ...(a.hours || {}) };
+    if (mode === 'm') { const nh = {}; for (const [k, v] of Object.entries(hours)) nh[addW(k, dw)] = v; hours = nh; }
+    else if (mode === 'r') { if (dw > 0) { const last = num(hours[sp[1]]) || 8; for (let i = 1; i <= dw; i++) hours[addW(sp[1], i)] = last; } else { const cut = addW(sp[1], dw); for (const k of Object.keys(hours)) if (k > cut) delete hours[k]; if (!Object.keys(hours).length) hours[sp[0]] = num(a.hours[sp[0]]); } }
+    else { if (dw < 0) { const first = num(hours[sp[0]]) || 8; for (let i = 1; i <= -dw; i++) hours[addW(sp[0], -i)] = first; } else { const cut = addW(sp[0], dw); for (const k of Object.keys(hours)) if (k < cut) delete hours[k]; if (!Object.keys(hours).length) hours[sp[1]] = num(a.hours[sp[1]]); } }
+    a.hours = hours; render(); await put('allocations', a.id, { ...a, hours });
+  };
+  bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+});
+
+// toolbar
+$('#prev').onclick = () => { S.start = addW(S.start, -1); render(); };
+$('#next').onclick = () => { S.start = addW(S.start, 1); render(); };
+$('#today').onclick = () => { S.start = addW(nowW(), -1); render(); };
+$('#len').onchange = e => { S.len = +e.target.value; setPref('len', S.len); render(); };
+$('#mode').onchange = e => { S.mode = e.target.value; setPref('mode', S.mode); render(); };
+$('#role').onchange = e => { S.role = e.target.value; render(); };
+
+// routing
+const VIEWS = ['planering', 'belaggning', 'gantt', 'luckor', 'register'];
+function route() { const h = location.hash.replace('#', ''); S.view = VIEWS.includes(h) ? h : 'planering'; closeLayer(); render(); }
+window.addEventListener('hashchange', route);
+route();
+connect();
+})();
+</script>
+</body>
+</html>
