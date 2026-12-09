@@ -9,6 +9,10 @@ concurrency:
   group: fly-deploy
   cancel-in-progress: false
 
+env:
+  APP: labbet-resursplan
+  REGION: iad
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -23,6 +27,26 @@ jobs:
           fi
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+
+      - name: En maskin (datan ligger på en volym)
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          n=$(flyctl machines list -a "$APP" --json | jq 'length')
+          echo "Maskiner nu: $n"
+          if [ "$n" -gt 1 ]; then flyctl scale count 1 -a "$APP" --yes; fi
+
+      - name: Skapa volymen 'data' om den saknas
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if flyctl volumes list -a "$APP" --json | jq -e '.[] | select(.name=="data")' > /dev/null; then
+            echo "Volymen finns redan"
+          else
+            flyctl volumes create data -r "$REGION" -n 1 --size 1 -a "$APP" --yes
+          fi
+
+      - name: Deploy
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --ha=false -a "$APP"
