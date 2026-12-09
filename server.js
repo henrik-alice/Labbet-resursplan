@@ -79,6 +79,19 @@ const server = http.createServer(async (req, res) => {
     try { return send(res, 200, fs.readFileSync(INDEX), 'text/html; charset=utf-8'); } catch { return send(res, 500, 'index.html saknas', 'text/plain'); }
   }
   if (parts[1] === 'data' && req.method === 'GET') return send(res, 200, { ok: true, data: db });
+  // one-time import of start data: POST /api/import with a JSON body {people:{...}, projects:{...}, ...}
+  // refused when the database already has data, unless ?force=1
+  if (parts[1] === 'import' && req.method === 'POST') {
+    let body; try { body = JSON.parse(await readBody(req)); } catch (e) { return send(res, e.message === 'too_large' ? 413 : 400, { error: 'invalid_json' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'invalid_json' });
+    const hasData = [...COLS].some(c => Object.keys(db[c] || {}).length);
+    if (hasData && url.searchParams.get('force') !== '1') return send(res, 409, { error: 'database_not_empty', hint: 'lägg till ?force=1 för att ersätta' });
+    const next = {}; let n = 0;
+    for (const c of COLS) { next[c] = {}; const src = body[c]; if (src && typeof src === 'object' && !Array.isArray(src)) for (const [id, doc] of Object.entries(src)) if (ID_RE.test(id) && doc && typeof doc === 'object' && !Array.isArray(doc)) { next[c][id] = doc; n++; } }
+    backup(); db = next; save(true);
+    for (const c of COLS) broadcast({ col: c, reload: true });
+    return send(res, 200, { ok: true, imported: n });
+  }
   if (parts[1] === 'events' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 3000\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;

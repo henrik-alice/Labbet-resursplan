@@ -20,25 +20,35 @@ Kalendern visar förra veckan, den här veckan och 11 veckor framåt. Den går o
 - **På Fly:** `server.js` sparar all data i `/data/db.json` på en Fly-volym. Allt sparas automatiskt och ändringar syns direkt hos alla som har appen öppen. Servern tar också en backup per dag i `/data/backup/` och behåller de senaste 14 dagarna.
 - **Öppnad som lokal fil:** datan sparas bara i den egna webbläsaren.
 
-## Driftsätt på Fly.io (första gången)
+## Driftsätt på Fly.io
+
+Varje push till `main` deployas automatiskt till Fly via GitHub Actions (`.github/workflows/fly-deploy.yml`).
+
+### Engångssetup
 
 ```bash
-# Byt app-namnet i fly.toml till ditt Fly-app-namn
-fly volumes create data --size 1 --region arn
-fly secrets set APP_PASSWORD='välj-ett-starkt-lösenord'
-fly deploy
-fly scale count 1   # datan ligger på en volym, så kör bara en maskin
+# 1. Byt app-namnet i fly.toml till ditt Fly-app-namn och pusha
+# 2. Volym för datan och lösenord för appen
+fly volumes create data --size 1 --region arn -a <app-namn>
+fly secrets set APP_PASSWORD='välj-ett-starkt-lösenord' -a <app-namn>
+
+# 3. Deploy-token till GitHub: lägg utskriften som repo-secret FLY_API_TOKEN
+#    (Settings → Secrets and variables → Actions → New repository secret)
+fly tokens create deploy -a <app-namn>
 ```
 
-**Startdata:** om det finns en `seed.json` i mappen när du deployar läses den in första gången, när databasen är tom. `seed.json` innehåller kunddata och är därför exkluderad från git via `.gitignore`. Lägg den i mappen lokalt innan första `fly deploy`.
+Kör sedan workflowet under fliken **Actions → Deploy till Fly.io → Run workflow**, eller pusha något till `main`. Kör bara **en** maskin (`fly scale count 1`), eftersom datan ligger på en volym.
 
-## Uppdatera
+### Ladda in startdata (en gång)
+
+`seed.json` innehåller kunddata och ligger inte i git. Ladda upp den efter första deployen:
 
 ```bash
-git pull && fly deploy
+curl -u team:'ditt-lösenord' -X POST -H 'Content-Type: application/json' \
+  --data-binary @seed.json https://<app-namn>.fly.dev/api/import
 ```
 
-Datan ligger på volymen och påverkas inte av en deploy.
+Om databasen redan har data avvisas anropet. Lägg då till `?force=1` på adressen för att ersätta allt. En backup tas automatiskt innan datan ersätts.
 
 ## Backup
 

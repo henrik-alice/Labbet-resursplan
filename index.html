@@ -399,7 +399,7 @@ async function remoteDb() {
     const es = new EventSource('api/events'); let opened = false;
     es.onopen = () => { if (opened) refetch(); opened = true; S.serverOffline = false; schedule(); };
     es.onerror = () => { S.serverOffline = true; schedule(); };
-    es.onmessage = e => { try { const m = JSON.parse(e.data); if (!m || !m.col) return; data[m.col] = data[m.col] || {}; if (m.doc) data[m.col][m.id] = m.doc; else delete data[m.col][m.id]; emit(m.col); } catch {} };
+    es.onmessage = e => { try { const m = JSON.parse(e.data); if (!m || !m.col) return; if (m.reload) { refetch(); return; } data[m.col] = data[m.col] || {}; if (m.doc) data[m.col][m.id] = m.doc; else delete data[m.col][m.id]; emit(m.col); } catch {} };
   } catch {}
   const send = async (method, col, id, body) => {
     const r = await fetch(`api/${encodeURIComponent(col)}/${encodeURIComponent(id)}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
