@@ -1,5 +1,5 @@
-seed.json
-db.json
+/seed.json
+/db.json
 *.zip
 node_modules/
 test-results/

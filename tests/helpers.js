@@ -4,7 +4,7 @@ const path = require('path');
 
 // Fast datum så att veckor och röda dagar blir förutsägbara: onsdag v50 2026.
 const NOW = new Date('2026-12-09T10:00:00+01:00');
-const SEED = fs.readFileSync(path.join(__dirname, 'fixtures', 'seed.json'), 'utf8');
+const SEED = fs.readFileSync(path.join(__dirname, 'fixtures', 'testdata.json'), 'utf8');
 
 /** Återställ serverns databas till testdatan. */
 async function resetData(request) {

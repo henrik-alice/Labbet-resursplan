@@ -1,0 +1,18 @@
+{
+  "people": {
+    "p_anna": { "name": "Anna", "role": "", "capacity": 40, "rate": 1500, "active": true },
+    "p_bo": { "name": "Bo", "role": "", "capacity": 40, "rate": 1200, "active": true }
+  },
+  "projects": {
+    "k_alfa": { "name": "Kund Alfa", "status": "signerat", "probability": 100, "note": "", "billable": true, "color": "#2f5bea" },
+    "k_beta": { "name": "Kund Beta", "status": "malbild", "probability": 60, "note": "", "billable": true, "color": "#0f8a5f" }
+  },
+  "allocations": {
+    "a1": { "projectId": "k_alfa", "personId": "p_anna", "rate": 1500, "hours": { "2026-12-07": 20, "2026-12-14": 20 } },
+    "a2": { "projectId": "k_beta", "personId": "p_bo", "rate": 1200, "hours": { "2026-12-07": 10 } }
+  },
+  "absences": {},
+  "activities": {},
+  "days": {},
+  "leave": {}
+}

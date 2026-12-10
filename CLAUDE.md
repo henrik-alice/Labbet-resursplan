@@ -54,7 +54,7 @@ Aktuell vecka markeras med gul rubrik. Kundkolumnen är 190 px och kr/h-kolumnen
 
 ## Tester
 
-- `npm install`, sedan `npm test`. Det kör Playwright-testerna i `tests/` mot en riktig `server.js` med testdatan i `tests/fixtures/seed.json`, som är påhittad data. Datumet är låst till 2026-12-09 (v50).
+- `npm install`, sedan `npm test`. Det kör Playwright-testerna i `tests/` mot en riktig `server.js` med testdatan i `tests/fixtures/testdata.json`, som är påhittad data. Datumet är låst till 2026-12-09 (v50).
 - GitHub Actions kör testerna vid varje push och PR. **Fly-deployen körs bara om alla tester är gröna.**
 - Lägg till eller uppdatera ett test för varje ny funktion eller ändrad regel.
 - Lokalt med en befintlig Chrome: `CHROME_PATH=/sökväg/till/chrome npm test`.
