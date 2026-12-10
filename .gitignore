@@ -2,3 +2,6 @@ seed.json
 db.json
 *.zip
 node_modules/
+test-results/
+playwright-report/
+package-lock.json

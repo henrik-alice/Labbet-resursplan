@@ -44,6 +44,16 @@ Avvisas om databasen redan har data. Lägg då till `?force=1` för att ersätta
 
 Pusha till `main` och deploya från Fly. Datan ligger på volymen och påverkas inte.
 
+## Tester
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Testerna körs automatiskt i GitHub vid varje push och pull request. Appen deployas till Fly bara om alla tester går igenom.
+
 ## Backup
 
 ```bash

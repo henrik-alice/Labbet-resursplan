@@ -1,3 +1,9 @@
 .git
+.github
 node_modules
 *.md
+tests
+test-results
+playwright-report
+playwright.config.js
+package-lock.json

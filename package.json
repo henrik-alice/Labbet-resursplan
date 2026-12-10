@@ -1,0 +1,12 @@
+{
+  "name": "labbet-resursplan",
+  "private": true,
+  "description": "Resurs- och beläggningsplanering för teamet",
+  "scripts": {
+    "start": "node server.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
